@@ -87,11 +87,11 @@ public class PlayerController : MonoBehaviour
     {
         if (_isDashing)
         {
-            _rb.velocity = new Vector3(_dashDirection.x * _dashSpeed, _rb.velocity.y, _dashDirection.z * _dashSpeed);
+            _rb.linearVelocity = new Vector3(_dashDirection.x * _dashSpeed, _rb.linearVelocity.y, _dashDirection.z * _dashSpeed);
         }
         else
         {
-            _rb.velocity = new Vector3(_skewedInput.x * _speed, _rb.velocity.y, _skewedInput.z * _speed);
+            _rb.linearVelocity = new Vector3(_skewedInput.x * _speed, _rb.linearVelocity.y, _skewedInput.z * _speed);
         }
     }
 }
