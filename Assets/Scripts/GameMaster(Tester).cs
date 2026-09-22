@@ -2,15 +2,18 @@ using UnityEngine;
 
 public class GameMaster : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public GameObject enemySpawner1;
+    public GameObject enemySpawner2;
+    public GameObject enemySpawner3;
+    public GameObject enemySpawner4;
+    
+
+
+    public int enemyAlive = 0;
+
+    public void RegisterEnemy()
     {
-        
+        enemyAlive++;
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 }
