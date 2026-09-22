@@ -1,4 +1,6 @@
 using UnityEngine;
+using System.Collections;
+
 
 public class GameMaster : MonoBehaviour
 {
@@ -15,14 +17,18 @@ public class GameMaster : MonoBehaviour
 
     public int enemyAlive = 0;
 
+   
+   
     void RunGame()
     {
         
-        StartCoroutine(SpawnDeactive()):
-        StartCoroutine(SpawnTriggerActive());
+        SpawnDeactive();
+        SpawnTriggerActive();
 
-        
+
     }
+
+
 
 
 
@@ -43,11 +49,11 @@ public class GameMaster : MonoBehaviour
         
         if(enemyAlive <= 0)
         {
-           StartCoroutine(SpawnTriggerActive());
+           SpawnTriggerActive();
         }
     }
 
-    private IEnumerator SpawnDeactive()
+    private void SpawnDeactive()
     {
         enemySpawner1.SetActive(false);
         enemySpawner2.SetActive(false);
@@ -55,13 +61,20 @@ public class GameMaster : MonoBehaviour
         enemySpawner4.SetActive(false);
     }
 
-    private IEnumerator SpawnTriggerActive()
+    private void SpawnTriggerActive()
     {
         SpawnTrigger1.SetActive(true);
         SpawnTrigger2.SetActive(true);
         SpawnTrigger3.SetActive(true);
         SpawnTrigger4.SetActive(true); 
     }
-
+    
+    private void SpawnTriggerDeactive()
+    {
+        SpawnTrigger1.SetActive(false);
+        SpawnTrigger2.SetActive(false);
+        SpawnTrigger3.SetActive(false);
+        SpawnTrigger4.SetActive(false);
+    }
 
 }

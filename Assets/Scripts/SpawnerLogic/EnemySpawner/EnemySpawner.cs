@@ -2,13 +2,13 @@ using UnityEngine;
 using System.Collections;
 
 
-public class EnemySpawnerLogic : MonoBehaviour
+public class EnemySpawner : MonoBehaviour
 {
     public Transform[] spawnPoints;
     public GameObject enemyEntity;
     public int enemyPerSpawn = 0;
     
-    void Start()
+    public void ActivateSpawner()
     {
         foreach(Transform spawner in spawnPoints)
         {
@@ -27,7 +27,7 @@ public class EnemySpawnerLogic : MonoBehaviour
 
                 gm.RegisterEnemy();
 
-                float waitTime = Random.Range(1f, 3f);
+                float waitTime = Random.Range(1f, 4f);
                 yield return new WaitForSeconds(waitTime);
             }        
     }
