@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class GunTESTLogic : MonoBehaviour
+public class GunLogic : MonoBehaviour
 {
     public GameObject bulletPrefab;
     public Transform muzzlePoint;

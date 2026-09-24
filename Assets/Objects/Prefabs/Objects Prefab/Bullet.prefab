@@ -12,10 +12,10 @@ GameObject:
   - component: {fileID: 2976903276788341501}
   - component: {fileID: 4608074799863847107}
   - component: {fileID: 110256890707929457}
-  - component: {fileID: 8261325451660281709}
   - component: {fileID: 4147353904820052210}
+  - component: {fileID: 6495712304087427000}
   m_Layer: 0
-  m_Name: BulletTest
+  m_Name: Bullet
   m_TagString: Bullet
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116,20 +116,6 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &8261325451660281709
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6746158146905232923}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0c07b0d042c0a74184b738fa3979c2f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BulletTester
-  lifeTime: 10
-  speed: 40
 --- !u!54 &4147353904820052210
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -157,3 +143,18 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &6495712304087427000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6746158146905232923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 364631082857fb94cbf0a10d2acb269e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Bullet
+  damage: 25
+  lifeTime: 10
+  speed: 40
