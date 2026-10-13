@@ -4,6 +4,7 @@ using System.Collections;
 
 public class GameMaster : MonoBehaviour
 {
+    
     public GameObject enemySpawner1;
     public GameObject enemySpawner2;
     public GameObject enemySpawner3;
@@ -14,8 +15,13 @@ public class GameMaster : MonoBehaviour
     public  GameObject SpawnTrigger3;
     public  GameObject SpawnTrigger4;
 
+    public  GameObject levelUpScreen;
 
     public int enemyAlive = 0;
+    public int enemiesKilled = 0;
+
+    public int playerlevel = 1;
+    public int killCountForLevel = 10;
 
    
    
@@ -46,6 +52,15 @@ public class GameMaster : MonoBehaviour
     public void RegisterDeadEnemy()
     {
         enemyAlive--;
+        enemiesKilled++;
+
+        if(enemiesKilled >= killCountForLevel)
+        {
+            enemiesKilled = 0;
+            playerlevel++;
+
+            LevelUp();
+        }
         
         if(enemyAlive <= 0)
         {
@@ -75,6 +90,17 @@ public class GameMaster : MonoBehaviour
         SpawnTrigger2.SetActive(false);
         SpawnTrigger3.SetActive(false);
         SpawnTrigger4.SetActive(false);
+    }
+
+    private void LevelUp()
+    {   
+        killCountForLevel += 10;
+
+        Debug.Log("LEVEL UP!!");
+
+        Time.timeScale = 0f;
+
+        levelUpScreen.SetActive(true);
     }
 
 }
