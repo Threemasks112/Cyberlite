@@ -13747,6 +13747,64 @@ Transform:
   - {fileID: 585883170}
   m_Father: {fileID: 94893991}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &23791402
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 23791404}
+  - component: {fileID: 23791403}
+  m_Layer: 0
+  m_Name: SatsManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &23791403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 23791402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 247e945187f8d22469dcea5fe76c8400, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatsManager
+  damage: 25
+  criticalChance: 0
+  criticalDamageMultiplyer: 1
+  magazineSize: 5
+  fireRate: 1
+  reloadTime: 2
+  bulletForce: 500
+  currentHealth: 100
+  movementSpeed: 0
+  dashSpeed: 0
+  dashDurastion: 0.2
+  dashCooldown: 0
+  armor: 0
+  enemyHealth: 100
+--- !u!4 &23791404
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 23791402}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -14.0014, y: 0, z: 0.41777}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &29071407
 GameObject:
   m_ObjectHideFlags: 0
@@ -18852,7 +18910,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GunTESTLogic
   bulletPrefab: {fileID: 6746158146905232923, guid: 190c4497fd80040498471bbcdd3bc237, type: 3}
   muzzlePoint: {fileID: 467670177}
-  bulletForce: 10
 --- !u!1 &232049415
 GameObject:
   m_ObjectHideFlags: 0
@@ -37777,7 +37834,11 @@ MonoBehaviour:
   SpawnTrigger2: {fileID: 1534507461}
   SpawnTrigger3: {fileID: 2045956993}
   SpawnTrigger4: {fileID: 1155199871}
+  levelUpScreen: {fileID: 0}
   enemyAlive: 0
+  enemiesKilled: 0
+  playerlevel: 1
+  killCountForLevel: 10
 --- !u!4 &551026296
 Transform:
   m_ObjectHideFlags: 0
@@ -121939,7 +122000,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b985cf7187b7fb441813b232bd875c3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  maxHealth: 100
   currentHealth: 100
 --- !u!1 &1619644011
 GameObject:
@@ -159518,6 +159578,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 23791404}
   - {fileID: 551026296}
   - {fileID: 414476043}
   - {fileID: 1871503601}
