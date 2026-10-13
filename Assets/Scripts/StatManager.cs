@@ -6,15 +6,15 @@ public class StatsManager : MonoBehaviour
 
     [Header("Combat_Stats")]
     public int damage = 25;
-    public int critChance = 0;
-    public float critDamageMultiplyer = 1f;
+    public int criticalChance = 0;
+    public float criticalDamageMultiplyer = 1f;
 
-    [Header ("Gun Stats")]
-    public int MagazineSize = 5;
+    [Header ("Gun_Stats")]
+    public int magazineSize = 5;
     public float fireRate = 1f;
     public float reloadTime = 2f;
     public float bulletForce = 500f; 
-    private float nextFireRound = 0f;
+    private float nextFireRound = 0f; //this is to make sure the reload works.. its weird like that so plz ignore for now
 
 
     [Header("Player_Stats")]

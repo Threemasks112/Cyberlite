@@ -2,9 +2,9 @@ using UnityEngine;
 
 public class Bullet : MonoBehaviour
 {
-    public int damage = 25;
-    public int critChance = 0;
-    public float critDamageMultiplyer = 1f;
+    [HideInInspector] public int damage;
+    [HideInInspector] public int criticalChance;
+    [HideInInspector] public float criticalDamageMultiplyer;
     
     public float lifeTime = 10f;
     public float speed = 40f;
@@ -31,9 +31,9 @@ public class Bullet : MonoBehaviour
         {
             int fullDamage = damage;
             
-            if (Random.Range(0, 100) < critChance)
+            if (Random.Range(0, 100) < criticalChance)
             {
-                fullDamage = Mathf.RoundToInt(damage * critDamageMultiplyer);
+                fullDamage = Mathf.RoundToInt(damage * criticalDamageMultiplyer);
 
                 Debug.Log("CRITICAL HIT " + fullDamage);
 

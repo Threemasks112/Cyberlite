@@ -7,11 +7,6 @@ public class GunLogic : MonoBehaviour
     public Transform muzzlePoint;
     //public GameObject muzzleFlashVFX; Ignore this
 
-    [Header ("Gun Stats")]
-    public int MagazineSize = 5;
-    public float fireRate = 1f;
-    public float reloadTime = 2f;
-    public float bulletForce = 500f; 
 
     private int currentAmmo;
     private bool isReloading = false; 
@@ -19,7 +14,7 @@ public class GunLogic : MonoBehaviour
 
     void Start()
     {
-        currentAmmo = MagazineSize;
+        currentAmmo = StatsManager.Instance.magazineSize;
     }
     
 
@@ -37,7 +32,7 @@ public class GunLogic : MonoBehaviour
                 Shoot();
                 currentAmmo--;
 
-                nextFireRound = Time.time + fireRate;
+                nextFireRound = Time.time + StatsManager.Instance.fireRate;
             }
             else
             {
@@ -52,11 +47,22 @@ public class GunLogic : MonoBehaviour
         
         GameObject bullet = Instantiate(bulletPrefab, muzzlePoint.position, muzzlePoint.rotation);
 
+        Bullet bulletScript = bullet.GetComponent<Bullet>();
+
+        if (bulletScript != null)
+        {
+            bulletScript.damage = StatsManager.Instance.damage;
+
+            bulletScript.criticalChance = StatsManager.Instance.criticalChance;
+            
+            bulletScript.criticalDamageMultiplyer = StatsManager.Instance.criticalDamageMultiplyer;
+        }
+
         Rigidbody rb = bullet.GetComponent<Rigidbody>();
         
         if(rb != null)
         {
-             rb.AddForce(muzzlePoint.forward * bulletForce);
+             rb.AddForce(muzzlePoint.forward * StatsManager.Instance.bulletForce);
         }
        
        Debug.Log("SHOT! Ammo: " + currentAmmo);
@@ -72,9 +78,9 @@ public class GunLogic : MonoBehaviour
        
         Debug.Log("Reloading...");
 
-        yield return new WaitForSeconds(reloadTime);
+        yield return new WaitForSeconds(StatsManager.Instance.reloadTime);
 
-        currentAmmo = MagazineSize;
+        currentAmmo = StatsManager.Instance.magazineSize;
         isReloading = false;
 
         Debug.Log("Reload Compleate");
