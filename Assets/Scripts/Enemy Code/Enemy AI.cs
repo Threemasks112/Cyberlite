@@ -3,6 +3,8 @@ using UnityEngine.AI;
 
 public class EnemyAI : MonoBehaviour
 {
+    public GameObject itemDrop;
+    
     public NavMeshAgent agent;
     public Transform player;
     public LayerMask whatIsGround, whatIsPlayer;
@@ -23,6 +25,9 @@ public class EnemyAI : MonoBehaviour
     //States
     public float sightRange, attackRange;
     public bool playerInSightRange, playerInAttackRange;
+
+    // Drop Chance 50 precent per kill
+    float XpOrbDropChance = 0.5f;
 
     private void Awake()
     {
@@ -106,6 +111,14 @@ public class EnemyAI : MonoBehaviour
 
     private void DestroyEnemy()
     {
+
+        if(Random.value <= XpOrbDropChance)
+        {
+            Instantiate(itemDrop, transform.position, Quaternion.identity);
+        }
+
+        GameMaster.Instance.RegisterDeadEnemy();
+
         Destroy(gameObject);
     }
 
