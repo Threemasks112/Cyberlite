@@ -37838,7 +37838,8 @@ MonoBehaviour:
   enemyAlive: 0
   enemiesKilled: 0
   playerlevel: 1
-  killCountForLevel: 10
+  experienceForLevelUp: 5
+  currentXP: 0
 --- !u!4 &551026296
 Transform:
   m_ObjectHideFlags: 0
