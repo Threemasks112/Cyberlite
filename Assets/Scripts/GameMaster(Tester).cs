@@ -78,9 +78,11 @@ public class GameMaster : MonoBehaviour
         Debug.Log("Level Up !!");
         Debug.Log("Current Level: " + playerlevel);
 
-        Time.timeScale = 0f;
-
         levelUpScreen.SetActive(true);
+        
+        UpgradeManager.Instance.GenerateChoices();
+
+        Time.timeScale = 0f;
     }
 
 
