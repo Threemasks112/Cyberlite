@@ -13776,20 +13776,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 247e945187f8d22469dcea5fe76c8400, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatsManager
-  damage: 25
-  criticalChance: 0
-  criticalDamageMultiplyer: 1
-  magazineSize: 5
-  fireRate: 1
-  reloadTime: 2
-  bulletForce: 500
-  currentHealth: 100
-  movementSpeed: 0
-  dashSpeed: 0
-  dashDurastion: 0.2
-  dashCooldown: 0
-  armor: 0
-  enemyHealth: 100
+  Damage: 25
+  CriticalChance: 0
+  CriticalDamageMultiplyer: 1
+  MagazineSize: 5
+  FireRate: 1
+  ReloadTime: 2
+  BulletForce: 500
+  CurrentHealth: 100
+  MovementSpeed: 5
+  DashSpeed: 20
+  DashDurastion: 0.2
+  DashCooldown: 1
+  Armor: 0
+  EnemyHealth: 100
 --- !u!4 &23791404
 Transform:
   m_ObjectHideFlags: 0
@@ -14411,12 +14411,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 55810914}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 20.14505, y: 0, z: 25.46191}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -390.31488, y: -203.125, z: 12.2413025}
+  m_LocalScale: {x: 0.48076922, y: 0.48076922, z: 0.48076922}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 816811596}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &69767286
 GameObject:
@@ -18496,7 +18496,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -236, y: 32}
-  m_SizeDelta: {x: 160, y: 30}
+  m_SizeDelta: {x: 200, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &184204266
 MonoBehaviour:
@@ -18541,7 +18541,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 184204267}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 55810915}
+        m_TargetAssemblyTypeName: UpgradeManager, Assembly-CSharp
+        m_MethodName: PickUpgrade1
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &184204267
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38082,11 +38094,11 @@ MonoBehaviour:
   SpawnTrigger2: {fileID: 1534507461}
   SpawnTrigger3: {fileID: 2045956993}
   SpawnTrigger4: {fileID: 1155199871}
-  levelUpScreen: {fileID: 0}
+  levelUpScreen: {fileID: 816811592}
   enemyAlive: 0
   enemiesKilled: 0
   playerlevel: 1
-  experienceForLevelUp: 5
+  experienceForLevelUp: 1
   currentXP: 0
 --- !u!4 &551026296
 Transform:
@@ -68928,7 +68940,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &816811593
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69004,6 +69016,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 55810916}
   - {fileID: 920027806}
   - {fileID: 184204265}
   - {fileID: 1666707046}
@@ -69439,7 +69452,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -236, y: -32}
-  m_SizeDelta: {x: 160, y: 30}
+  m_SizeDelta: {x: 200, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &827514482
 MonoBehaviour:
@@ -69484,7 +69497,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 827514483}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 55810915}
+        m_TargetAssemblyTypeName: UpgradeManager, Assembly-CSharp
+        m_MethodName: PickUpgrade3
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &827514483
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -70509,7 +70534,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -684.5, y: -309.5}
+  m_AnchoredPosition: {x: -44.3, y: 128.1}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &920027807
@@ -70532,9 +70557,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'TeXT is error
-
-'
+  m_text: LEVEL UP :)
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -70600,7 +70623,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: -213.47882, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -123736,7 +123759,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -236, y: 0}
-  m_SizeDelta: {x: 160, y: 30}
+  m_SizeDelta: {x: 200, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1666707047
 MonoBehaviour:
@@ -123781,7 +123804,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1666707048}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 55810915}
+        m_TargetAssemblyTypeName: UpgradeManager, Assembly-CSharp
+        m_MethodName: PickUpgrade2
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1666707048
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -160724,7 +160759,6 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 55810916}
   - {fileID: 23791404}
   - {fileID: 551026296}
   - {fileID: 414476043}

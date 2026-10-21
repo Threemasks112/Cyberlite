@@ -5,28 +5,28 @@ public class StatsManager : MonoBehaviour
     public static StatsManager Instance;
 
     [Header("Damage_Output")]
-    public int damage = 25;
-    public int criticalChance = 0;
-    public float criticalDamageMultiplyer = 1f;
+    public int Damage = 25;
+    public int CriticalChance = 0;
+    public float CriticalDamageMultiplyer = 1f;
 
     [Header ("Gun_Informastion")]
-    public int magazineSize = 5;
-    public float fireRate = 1f;
-    public float reloadTime = 2f;
-    public float bulletForce = 500f; 
-    private float nextFireRound = 0f; //this is to make sure the reload works.. its weird like that so plz ignore for now
+    public int MagazineSize = 5;
+    public float FireRate = 1f;
+    public float ReloadTime = 2f;
+    public float BulletForce = 500f; 
+    private float NextFireRound = 0f; //this is to make sure the reload works.. its weird like that so plz ignore for now
 
 
     [Header("Player_Stats")]
-    public int currentHealth = 100;
-    public float movementSpeed = 5f;
-    public float dashSpeed = 20f;
-    public float dashDurastion = 0.2f;
-    public float dashCooldown = 1f;
-    public float armor; 
+    public int CurrentHealth = 100;
+    public float MovementSpeed = 5f;
+    public float DashSpeed = 20f;
+    public float DashDurastion = 0.2f;
+    public float DashCooldown = 1f;
+    public float Armor; 
 
     [Header("Level_one_enemy_Stats")]
-    public int enemyHealth = 100;
+    public int EnemyHealth = 100;
     
 
     private void Awake()

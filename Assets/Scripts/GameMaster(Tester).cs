@@ -85,6 +85,7 @@ public class GameMaster : MonoBehaviour
         Time.timeScale = 0f;
     }
 
+   
 
 
     private void SpawnDeactive()

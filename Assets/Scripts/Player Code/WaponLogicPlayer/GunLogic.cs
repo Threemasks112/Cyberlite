@@ -14,7 +14,7 @@ public class GunLogic : MonoBehaviour
 
     void Start()
     {
-        currentAmmo = StatsManager.Instance.magazineSize;
+        currentAmmo = StatsManager.Instance.MagazineSize;
     }
     
 
@@ -32,7 +32,7 @@ public class GunLogic : MonoBehaviour
                 Shoot();
                 currentAmmo--;
 
-                nextFireRound = Time.time + StatsManager.Instance.fireRate;
+                nextFireRound = Time.time + StatsManager.Instance.FireRate;
             }
             else
             {
@@ -51,18 +51,18 @@ public class GunLogic : MonoBehaviour
 
         if (bulletScript != null)
         {
-            bulletScript.damage = StatsManager.Instance.damage;
+            bulletScript.damage = StatsManager.Instance.Damage;
 
-            bulletScript.criticalChance = StatsManager.Instance.criticalChance;
+            bulletScript.criticalChance = StatsManager.Instance.CriticalChance;
             
-            bulletScript.criticalDamageMultiplyer = StatsManager.Instance.criticalDamageMultiplyer;
+            bulletScript.criticalDamageMultiplyer = StatsManager.Instance.CriticalDamageMultiplyer;
         }
 
         Rigidbody rb = bullet.GetComponent<Rigidbody>();
         
         if(rb != null)
         {
-             rb.AddForce(muzzlePoint.forward * StatsManager.Instance.bulletForce);
+             rb.AddForce(muzzlePoint.forward * StatsManager.Instance.BulletForce);
         }
        
        Debug.Log("SHOT! Ammo: " + currentAmmo);
@@ -78,9 +78,9 @@ public class GunLogic : MonoBehaviour
        
         Debug.Log("Reloading...");
 
-        yield return new WaitForSeconds(StatsManager.Instance.reloadTime);
+        yield return new WaitForSeconds(StatsManager.Instance.ReloadTime);
 
-        currentAmmo = StatsManager.Instance.magazineSize;
+        currentAmmo = StatsManager.Instance.MagazineSize;
         isReloading = false;
 
         Debug.Log("Reload Compleate");

@@ -13,6 +13,7 @@ public enum UpgradeType
     MovementSpeed,
     DashDurastion,
     DashSpeed,
+    DashCooldown,
     Armor,
 }
 

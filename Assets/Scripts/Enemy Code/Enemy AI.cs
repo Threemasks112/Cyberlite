@@ -27,7 +27,7 @@ public class EnemyAI : MonoBehaviour
     public bool playerInSightRange, playerInAttackRange;
 
     // Drop Chance 50 precent per kill
-    float XpOrbDropChance = 0.5f;
+    float XpOrbDropChance = 1f;
 
     private void Awake()
     {

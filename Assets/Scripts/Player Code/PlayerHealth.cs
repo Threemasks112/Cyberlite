@@ -8,7 +8,7 @@ public class PlayerHealth : MonoBehaviour
 
     private void Start()
     {
-        currentHealth = StatsManager.Instance.currentHealth;
+        currentHealth = StatsManager.Instance.CurrentHealth;
     }
 
     public void TakeDamage(int damage)

@@ -33,11 +33,11 @@ public class PlayerMovement : MonoBehaviour
 
         if(isDashing)
         {
-            controller.Move(dashDirection * StatsManager.Instance.dashSpeed * Time.deltaTime);
+            controller.Move(dashDirection * StatsManager.Instance.DashSpeed * Time.deltaTime);
         }
         else
         {
-            controller.Move(move * StatsManager.Instance.movementSpeed * Time.deltaTime);
+            controller.Move(move * StatsManager.Instance.MovementSpeed * Time.deltaTime);
         }
         
 
@@ -62,8 +62,8 @@ public class PlayerMovement : MonoBehaviour
         Input.GetKeyDown(KeyCode.LeftShift))
         {
             isDashing = true;
-            dashTimer = StatsManager.Instance.dashDurastion;
-            dashCDTimer = StatsManager.Instance.dashCooldown;
+            dashTimer = StatsManager.Instance.DashDurastion;
+            dashCDTimer = StatsManager.Instance.DashCooldown;
 
             dashDirection = currentMove.normalized;
         }
