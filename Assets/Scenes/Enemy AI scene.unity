@@ -121928,6 +121928,11 @@ MonoBehaviour:
   _dashSpeed: 50
   _dashDuration: 0.2
   _dashCooldown: 1
+  _aimSpeed: 2.5
+  _groundLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  _animator: {fileID: 0}
 --- !u!114 &1614426790
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -165931,10 +165936,10 @@ Animator:
   m_Controller: {fileID: 9100000, guid: 737351554dc66684a80bd1257f6e7cd3, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
-  m_ApplyRootMotion: 1
+  m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
+  m_AnimatePhysics: 1
   m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
