@@ -13,7 +13,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float _dashDuration = 0.2f;
     [SerializeField] private float _dashCooldown = 1f;
 
-    // NEW AIMING LOGIC: Added variables for aiming and mouse tracking
     [Header("Aim Settings")]
     [SerializeField] private float _aimSpeed = 2.5f;
     [SerializeField] private LayerMask _groundLayer;
@@ -29,8 +28,12 @@ public class PlayerController : MonoBehaviour
     private float _dashTimer = 0f;
     private float _dashCDTimer = 0f;
 
-    // NEW AIMING LOGIC: Boolean to track aim state
     private bool _isAiming = false;
+
+    public bool IsAiming
+    {
+        get { return _isAiming; }
+    }
 
     void Start()
     {
@@ -72,7 +75,6 @@ public class PlayerController : MonoBehaviour
     {
         if (_isDashing) return;
 
-        // NEW AIMING LOGIC: Detect right mouse button
         _isAiming = Input.GetMouseButton(1);
         if (_animator != null) _animator.SetBool("isAiming", _isAiming);
 
@@ -88,14 +90,12 @@ public class PlayerController : MonoBehaviour
         else
         {
             _Input = _Input.normalized;
-            // Retains your isometric camera offset 
             var matrix = Matrix4x4.Rotate(Quaternion.Euler(0, 45, 0));
             _skewedInput = matrix.MultiplyPoint3x4(_Input);
 
             if (_animator != null) _animator.SetBool("isRunning", true);
         }
 
-        // NEW AIMING LOGIC: Send local space movement variables to Animator Blend Tree for strafing
         if (_isAiming && _animator != null)
         {
             Vector3 localMove = transform.InverseTransformDirection(_skewedInput);
@@ -103,8 +103,7 @@ public class PlayerController : MonoBehaviour
             _animator.SetFloat("MoveZ", localMove.z, 0.1f, Time.deltaTime);
         }
 
-        // Dash Trigger via Left Shift
-        if (_dashCDTimer <= 0 && _skewedInput != Vector3.zero && Input.GetKeyDown(KeyCode.LeftShift))
+        if (!_isAiming && _dashCDTimer <= 0 && _skewedInput != Vector3.zero && Input.GetKeyDown(KeyCode.LeftShift))
         {
             _isDashing = true;
             _dashTimer = _dashDuration;
@@ -119,7 +118,6 @@ public class PlayerController : MonoBehaviour
     {
         if (_isDashing) return;
 
-        // NEW AIMING LOGIC: Rotate to mouse if aiming, otherwise rotate to movement
         if (_isAiming)
         {
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -150,7 +148,6 @@ public class PlayerController : MonoBehaviour
         }
         else
         {
-            // NEW AIMING LOGIC: Apply slower speed if aiming
             float currentSpeed = _isAiming ? _aimSpeed : _speed;
             _rb.linearVelocity = new Vector3(_skewedInput.x * currentSpeed, _rb.linearVelocity.y, _skewedInput.z * currentSpeed);
         }
