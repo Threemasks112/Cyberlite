@@ -3,14 +3,8 @@ using UnityEngine;
 public class PlayerMovement : MonoBehaviour
 {
     
-    // KEY Movement Speed
-    public float movementSpeed = 5f;
+  
     public float gravity = -9.81f;
-
-    // Dash Speeds
-    private float dashSpeed = 20f;
-    private float dashDurastion = 0.2f;
-    private float dashCD = 1f;
 
     private CharacterController controller;
     private Vector3 velocity;
@@ -39,11 +33,11 @@ public class PlayerMovement : MonoBehaviour
 
         if(isDashing)
         {
-            controller.Move(dashDirection * dashSpeed * Time.deltaTime);
+            controller.Move(dashDirection * StatsManager.Instance.DashSpeed * Time.deltaTime);
         }
         else
         {
-            controller.Move(move * movementSpeed * Time.deltaTime);
+            controller.Move(move * StatsManager.Instance.MovementSpeed * Time.deltaTime);
         }
         
 
@@ -68,8 +62,8 @@ public class PlayerMovement : MonoBehaviour
         Input.GetKeyDown(KeyCode.LeftShift))
         {
             isDashing = true;
-            dashTimer = dashDurastion;
-            dashCDTimer = dashCD;
+            dashTimer = StatsManager.Instance.DashDurastion;
+            dashCDTimer = StatsManager.Instance.DashCooldown;
 
             dashDirection = currentMove.normalized;
         }
