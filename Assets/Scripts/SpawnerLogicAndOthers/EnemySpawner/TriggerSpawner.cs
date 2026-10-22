@@ -9,6 +9,8 @@ public class TriggerSpawner : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
+            // Spawner must be active, coroutines can't run on an inactive GameObject
+            spawner.gameObject.SetActive(true);
             spawner.ActivateSpawner();
             gameObject.SetActive(false);
         }
