@@ -6,34 +6,44 @@ public class EnemyAI : MonoBehaviour
     public NavMeshAgent agent;
     public Transform player;
     public LayerMask whatIsGround, whatIsPlayer;
+    public Animator animator;
 
-  
     public int health = 100;
-    public int attackDamage = 10; // How much damage this enemy deals
 
-    //Patroling
+    [Header("Movement Speeds")]
+    public float walkSpeed = 2f;
+    public float runSpeed = 5f;
+
+    // Patroling
     public Vector3 walkPoint;
     bool walkPointSet;
     public float walkPointRange;
+    public float idleTime = 2f; // Time to wait (Idle) at each patrol point
+    private float idleTimer;
+    private bool isIdling = false;
 
-    //Attacking
+    // Attacking
     public float timeBetweenAttacks;
     bool alreadyAttacked;
 
-    //States
+    // States
     public float sightRange, attackRange;
     public bool playerInSightRange, playerInAttackRange;
 
     private void Awake()
     {
-      
         player = GameObject.Find("Player").transform;
         agent = GetComponent<NavMeshAgent>();
+
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>();
+        }
     }
 
     private void Update()
     {
-        //Check for sight and attack range
+        // Check for sight and attack range
         playerInSightRange = Physics.CheckSphere(transform.position, sightRange, whatIsPlayer);
         playerInAttackRange = Physics.CheckSphere(transform.position, attackRange, whatIsPlayer);
 
@@ -44,6 +54,32 @@ public class EnemyAI : MonoBehaviour
 
     private void Patroling()
     {
+        // If enemy is currently idling at a walk point
+        if (isIdling)
+        {
+            agent.speed = 0f;
+            agent.SetDestination(transform.position);
+
+            // Set animator speed to 0 (Idle animation)
+            if (animator != null) animator.SetFloat("Speed", 0f);
+
+            idleTimer -= Time.deltaTime;
+            if (idleTimer <= 0f)
+            {
+                isIdling = false;
+            }
+            return;
+        }
+
+        // Set agent speed to walking
+        agent.speed = walkSpeed;
+
+        // Set animator speed to walking threshold
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", walkSpeed);
+        }
+
         if (!walkPointSet) SearchWalkPoint();
 
         if (walkPointSet)
@@ -51,14 +87,17 @@ public class EnemyAI : MonoBehaviour
 
         Vector3 distanceToWalkPoint = transform.position - walkPoint;
 
-        //Walkpoint reached
+        // Walkpoint reached, start idling
         if (distanceToWalkPoint.magnitude < 1f)
+        {
             walkPointSet = false;
+            isIdling = true;
+            idleTimer = idleTime;
+        }
     }
 
     private void SearchWalkPoint()
     {
-        //Calculate random point in range
         float randomZ = Random.Range(-walkPointRange, walkPointRange);
         float randomX = Random.Range(-walkPointRange, walkPointRange);
 
@@ -70,23 +109,37 @@ public class EnemyAI : MonoBehaviour
 
     private void ChasePlayer()
     {
+        // Cancel idling if player is spotted
+        isIdling = false;
+
+        // Set agent speed to running
+        agent.speed = runSpeed;
+
+        // Set animator speed to running threshold
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", runSpeed);
+        }
+
         agent.SetDestination(player.position);
     }
 
     private void AttackPlayer()
     {
+        // Stop moving and idling during attack
+        isIdling = false;
         agent.SetDestination(transform.position);
         transform.LookAt(player);
 
+        // Set animator speed to 0 (Idle animation while attacking/facing player)
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", 0f);
+        }
+
         if (!alreadyAttacked)
         {
-            PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
-            if (playerHealth != null)
-            {
-                // Apply damage using the variable from the Inspector
-                playerHealth.TakeDamage(attackDamage);
-            }
-
+            Debug.Log("Enemy Attacks");
             alreadyAttacked = true;
             Invoke(nameof(ResetAttack), timeBetweenAttacks);
         }
