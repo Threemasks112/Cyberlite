@@ -151,7 +151,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7b647c1be9e63a4fa885e8261b7a5ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
-  itemDrop: {fileID: 4616577662218465984, guid: d6546be302b21a24e8cdf7ae5cb404d7, type: 3}
   agent: {fileID: 6041742686572529197}
   player: {fileID: 0}
   whatIsGround:

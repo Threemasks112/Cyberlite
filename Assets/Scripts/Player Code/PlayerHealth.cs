@@ -3,12 +3,12 @@ using UnityEngine.SceneManagement; // Required to manage and load scenes
 
 public class PlayerHealth : MonoBehaviour
 {
-    
+    public int maxHealth = 100;
     public int currentHealth;
 
     private void Start()
     {
-        currentHealth = StatsManager.Instance.CurrentHealth;
+        currentHealth = maxHealth;
     }
 
     public void TakeDamage(int damage)

@@ -2,10 +2,9 @@ using UnityEngine;
 
 public class Bullet : MonoBehaviour
 {
-    [HideInInspector] public int damage;
-    [HideInInspector] public int criticalChance;
-    [HideInInspector] public float criticalDamageMultiplyer;
-    
+    public int damage = 25;
+
+  
     public float lifeTime = 10f;
     public float speed = 40f;
     private Rigidbody rb;
@@ -25,21 +24,9 @@ public class Bullet : MonoBehaviour
       
         EnemyAI enemy = collision.gameObject.GetComponent<EnemyAI>();
 
-
-
         if (enemy != null)
         {
-            int fullDamage = damage;
-            
-            if (Random.Range(0, 100) < criticalChance)
-            {
-                fullDamage = Mathf.RoundToInt(damage * criticalDamageMultiplyer);
-
-                Debug.Log("CRITICAL HIT " + fullDamage);
-
-            }
-
-            enemy.TakeDamage(fullDamage);
+            enemy.TakeDamage(damage);
         }
 
       
