@@ -153,6 +153,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3908901297105491231}
   - component: {fileID: 2282906971807163790}
+  - component: {fileID: 7765707681099738172}
   m_Layer: 0
   m_Name: TriggerHallway
   m_TagString: Untagged
@@ -196,6 +197,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 26.32, y: 1, z: 26.72}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7765707681099738172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1562411900408094021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cacddb705705200449b786b27e18f345, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TriggerSpawner
+  spawner: {fileID: 4334399902871873919}
 --- !u!1 &3220487710052365180
 GameObject:
   m_ObjectHideFlags: 0

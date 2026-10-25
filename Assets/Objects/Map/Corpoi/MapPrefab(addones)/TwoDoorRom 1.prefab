@@ -632,6 +632,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2136628208142530129}
   - component: {fileID: 5648029645555037159}
+  - component: {fileID: 839397004800524678}
   m_Layer: 0
   m_Name: TriggerCornerRoom
   m_TagString: Untagged
@@ -675,6 +676,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 27.11, y: 1, z: 25.5}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &839397004800524678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5795494446186860236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cacddb705705200449b786b27e18f345, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TriggerSpawner
+  spawner: {fileID: 5678602013292732371}
 --- !u!1 &6033317136416757612
 GameObject:
   m_ObjectHideFlags: 0

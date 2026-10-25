@@ -838,6 +838,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3452189756874232545}
   - component: {fileID: 9067620737549162048}
+  - component: {fileID: 7040078778767517172}
   m_Layer: 0
   m_Name: TriggerRoom4Door
   m_TagString: Untagged
@@ -881,6 +882,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 26.46, y: 1, z: 25.57}
   m_Center: {x: -1.56, y: 0, z: 2.64}
+--- !u!114 &7040078778767517172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6293283092776697115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cacddb705705200449b786b27e18f345, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TriggerSpawner
+  spawner: {fileID: 3551487860295689742}
 --- !u!1 &6904299388986083288
 GameObject:
   m_ObjectHideFlags: 0

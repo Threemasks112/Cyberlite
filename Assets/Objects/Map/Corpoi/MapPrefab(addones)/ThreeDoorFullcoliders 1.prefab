@@ -184,6 +184,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2851949285906225910}
   - component: {fileID: 2442943234343524790}
+  - component: {fileID: 7871227900499490216}
   m_Layer: 0
   m_Name: TriggerThreeDoor
   m_TagString: Untagged
@@ -227,6 +228,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 25.91, y: 1, z: 26.19}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7871227900499490216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2245953203893142587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cacddb705705200449b786b27e18f345, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TriggerSpawner
+  spawner: {fileID: 295542086135449782}
 --- !u!1 &2333396293820579697
 GameObject:
   m_ObjectHideFlags: 0
