@@ -11267,6 +11267,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1433879603}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!95 &862501151 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 466547997460996878, guid: 060a650ce9e138246a1719cb6fd5734a, type: 3}
+  m_PrefabInstance: {fileID: 9101255915914517163}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &921358513
 GameObject:
   m_ObjectHideFlags: 0
@@ -46452,6 +46457,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1364789373844613651, guid: 060a650ce9e138246a1719cb6fd5734a, type: 3}
+      propertyPath: maxHealth
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 1364789373844613651, guid: 060a650ce9e138246a1719cb6fd5734a, type: 3}
+      propertyPath: currentHealth
+      value: 100
+      objectReference: {fileID: 0}
     - target: {fileID: 6222538874823316137, guid: 060a650ce9e138246a1719cb6fd5734a, type: 3}
       propertyPath: m_Name
       value: Player
@@ -46495,6 +46508,18 @@ PrefabInstance:
     - target: {fileID: 7919149578636108544, guid: 060a650ce9e138246a1719cb6fd5734a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8964804043754860454, guid: 060a650ce9e138246a1719cb6fd5734a, type: 3}
+      propertyPath: _animator
+      value: 
+      objectReference: {fileID: 862501151}
+    - target: {fileID: 8964804043754860454, guid: 060a650ce9e138246a1719cb6fd5734a, type: 3}
+      propertyPath: _turnSpeed
+      value: 900
+      objectReference: {fileID: 0}
+    - target: {fileID: 8964804043754860454, guid: 060a650ce9e138246a1719cb6fd5734a, type: 3}
+      propertyPath: _dashCooldown
+      value: 3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
