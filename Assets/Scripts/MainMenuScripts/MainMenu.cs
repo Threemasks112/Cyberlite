@@ -30,14 +30,6 @@ public class MainMenu : MonoBehaviour
         Debug.Log("Quiting Game");
     }
 
-    public void BackToMainMenu()
-    {
-        SoundsPanel.SetActive(false);
-        OptionsPanel.SetActive(false);
-        ResolutionPanel.SetActive(false);
-        MainMenuPanel.SetActive(true);
-    }
-
 
     //OptionsPanel
     public void CloseOptions()
@@ -65,15 +57,49 @@ public class MainMenu : MonoBehaviour
     }
     
     
-    //BackOptions
+    //BackOptionsButtons
 
-    public void BackToOptions()
+    public void BackToOptionsSounds()
     {
-        SoundsPanel.SetActive(false);
-        ResolutionPanel.SetActive(false);
-        ControlsPanel.SetActive(false);
+        SoundsPanel.SetActive(false);   
         OptionsPanel.SetActive(true);
     }
 
+    public void BackToOptionsResolutions()
+    {
+        OptionsPanel.SetActive(true);
+        ResolutionPanel.SetActive(false);       
+    }
     
+    public void BackToOptionsControls()
+    {
+        OptionsPanel.SetActive(true);
+        ControlsPanel.SetActive(false);
+    }
+
+    // Back to main Menu
+
+    public void BackToMainMenuOptions()
+    {
+        OptionsPanel.SetActive(false);
+        MainMenuPanel.SetActive(true);
+    }
+
+    public void BackToMainMenuSounds()
+    {
+        SoundsPanel.SetActive(false);
+        MainMenuPanel.SetActive(true);
+    }
+
+    public void BackToMainMenuResolution()
+    {
+        ResolutionPanel.SetActive(false);
+        MainMenuPanel.SetActive(true);
+    }
+
+    public void BackToMainMenuControls()
+    {   
+        ControlsPanel.SetActive(false);
+        MainMenuPanel.SetActive(true);
+    }
 }
