@@ -11,6 +11,9 @@ public class GameMaster : MonoBehaviour
     [Header("Trigers for spawners")]
     public List<GameObject> spawnTriggers = new List<GameObject>();
 
+    [Header("Doors")]
+    public List<GameObject> Doors = new List<GameObject>();
+
     public GameObject levelUpScreen;
 
     [Header("Level Up logic and enemy tracker")]
@@ -49,6 +52,7 @@ public class GameMaster : MonoBehaviour
         if(enemyAlive <= 0)
         {
             SpawnTriggerActive();
+            OpenDoors();
         }
     }
 
@@ -114,5 +118,20 @@ public class GameMaster : MonoBehaviour
         }
     }
 
+    public void OpenDoors()
+    {
+        foreach (GameObject door in Doors)
+        {
+            door.SetActive(false);
+        }
+    }
+
+    public void CloseDoors()
+    {
+        foreach (GameObject door in Doors)
+        {
+            door.SetActive(true);
+        }
+    }
 
 }
