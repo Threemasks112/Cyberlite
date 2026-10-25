@@ -120,13 +120,20 @@ public class PlayerController : MonoBehaviour
 
         if (_isAiming)
         {
+            // 1. Cast ray from mouse cursor
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-            if (Physics.Raycast(ray, out RaycastHit hitInfo, Mathf.Infinity, _groundLayer))
-            {
-                Vector3 targetPosition = hitInfo.point;
-                targetPosition.y = transform.position.y;
 
-                Vector3 lookDirection = targetPosition - transform.position;
+            // 2. Mathematical ground plane at player height (never fails, no ground layer needed!)
+            Plane aimPlane = new Plane(Vector3.up, new Vector3(0, transform.position.y, 0));
+
+            if (aimPlane.Raycast(ray, out float enter))
+            {
+                Vector3 mouseWorldPos = ray.GetPoint(enter);
+
+                // 3. Turn character toward mouse position
+                Vector3 lookDirection = mouseWorldPos - transform.position;
+                lookDirection.y = 0f; // Keep rotation strictly flat on the ground
+
                 if (lookDirection != Vector3.zero)
                 {
                     transform.rotation = Quaternion.LookRotation(lookDirection);
@@ -135,6 +142,7 @@ public class PlayerController : MonoBehaviour
         }
         else if (_skewedInput != Vector3.zero)
         {
+            // Normal movement turning when not aiming
             var rot = Quaternion.LookRotation(_skewedInput, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, rot, _turnSpeed * Time.deltaTime);
         }
