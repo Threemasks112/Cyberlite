@@ -47,7 +47,7 @@ public class GameMaster : MonoBehaviour
         if (enemyAlive <= 0)
         {
             enemyAlive = 0; // Guard against negative counts
-            SpawnTriggerActive();
+      
             OpenDoors();
         }
     }

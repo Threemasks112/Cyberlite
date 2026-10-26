@@ -198,6 +198,12 @@ public class EnemyAI : MonoBehaviour
         isAttackingCommit = false;
     }
 
+    // MISSING METHOD ADDED HERE:
+    private void ResetAttack()
+    {
+        alreadyAttacked = false;
+    }
+
     // Called automatically by Animation Event on Frame 38!
     public void ApplyDamage()
     {
@@ -215,19 +221,24 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
-    private void ResetAttack()
-    {
-        alreadyAttacked = false;
-    }
-
     public void TakeDamage(int damage)
     {
         health -= damage;
+
         if (health <= 0) Invoke(nameof(DestroyEnemy), 0.5f);
     }
 
     private void DestroyEnemy()
     {
+        // Tell the GameMaster this enemy is dead before destroying the object
+        if (GameMaster.Instance != null)
+        {
+            GameMaster.Instance.RegisterDeadEnemy();
+
+            // Optional: Give the player XP for the kill here too!
+            // GameMaster.Instance.AddXP(1); 
+        }
+
         Destroy(gameObject);
     }
 
