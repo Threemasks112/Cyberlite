@@ -9,14 +9,19 @@ public class MainMenu : MonoBehaviour
     public GameObject ResolutionPanel;
     public GameObject ControlsPanel;
 
-    
-    
+
+
     // Main Menu Cotrolls
-    public void StartGame()
+    public void StartMap1()
     {
-        SceneManager.LoadScene("EnemySceneAI");
+        SceneManager.LoadScene("MAPDEMO 1");
     }
-   
+
+    public void StartMap2()
+    {
+        SceneManager.LoadScene("MAPDEMO 2");
+    }
+
     public void OpenOptions()
     {
         OptionsPanel.SetActive(true);
