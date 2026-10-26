@@ -1035,7 +1035,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 24.6, y: 1, z: 27.15}
-  m_Center: {x: 0, y: 0.5, z: -1.67}
+  m_Center: {x: 0, y: 0.86, z: -1.67}
 --- !u!4 &1020851861114461628 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: bf84173f7fb427f46a6a2d29e1a289b8, type: 3}
