@@ -7,34 +7,27 @@ public class GunAim : MonoBehaviour
 
     void Update()
     {
-        if (player == null) return;
         AimGun();
     }
 
     void AimGun()
     {
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-
-        // Target an aim plane aligned directly to the player's Y position
-        Plane groundPlane = new Plane(Vector3.up, new Vector3(0, player.position.y, 0));
+        Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
 
         if (!groundPlane.Raycast(ray, out float enter))
             return;
 
         Vector3 mouseWorldPos = ray.GetPoint(enter);
+        Vector3 direction = (mouseWorldPos - player.position).normalized;
 
-        // Calculate horizontal direction only
-        Vector3 direction = (mouseWorldPos - player.position);
-        direction.y = 0f; // Lock Y axis to keep aiming completely flat
-        direction.Normalize();
+        transform.position = player.position + direction * orbitDistance;
+        transform.rotation = Quaternion.LookRotation(direction);
 
-        if (direction != Vector3.zero)
-        {
-            // Position gun around player at height
-            transform.position = player.position + direction * orbitDistance;
-
-            // Rotate gun/muzzle cleanly on Y-axis toward cursor
-            transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
-        }
+    // Keep gun flat
+        Vector3 rot = transform.eulerAngles;
+        rot.x = 0;
+        rot.z = 0;
+        transform.eulerAngles = rot;
     }
 }
