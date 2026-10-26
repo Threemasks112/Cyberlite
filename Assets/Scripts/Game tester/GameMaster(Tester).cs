@@ -2,14 +2,16 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
-
 public class GameMaster : MonoBehaviour
 {
     [Header("Spawners")]
     public List<GameObject> enemySpawners = new List<GameObject>();
 
-    [Header("Trigers for spawners")]
+    [Header("Triggers for spawners")]
     public List<GameObject> spawnTriggers = new List<GameObject>();
+
+    [Header("Doors")]
+    public List<GameObject> Doors = new List<GameObject>();
 
     public GameObject levelUpScreen;
 
@@ -21,21 +23,16 @@ public class GameMaster : MonoBehaviour
     public int experienceForLevelUp = 5;
     public int currentXP = 0;
 
-
-
     private void Awake()
     {
-        Instance = this;
-        Instance = this;
+        Instance = this; // Cleaned up duplicate line
     }
-
 
     void Start()
     {
         SpawnDeactive();
         SpawnTriggerActive();
     }
-
 
     public void RegisterEnemy()
     {
@@ -45,21 +42,23 @@ public class GameMaster : MonoBehaviour
     public void RegisterDeadEnemy()
     {
         enemyAlive--;
+        enemiesKilled++; // Increment kill count tracking
 
-        if(enemyAlive <= 0)
+        if (enemyAlive <= 0)
         {
+            enemyAlive = 0; // Guard against negative counts
             SpawnTriggerActive();
+            OpenDoors();
         }
     }
 
     public void AddXP(int amount)
     {
-        currentXP += amount;
-        currentXP += amount;
+        currentXP += amount; // Cleaned up duplicate line
 
         Debug.Log("XP: " + currentXP + "/" + experienceForLevelUp);
 
-        if(currentXP >= experienceForLevelUp)
+        if (currentXP >= experienceForLevelUp)
         {
             levelUp();
         }
@@ -68,26 +67,20 @@ public class GameMaster : MonoBehaviour
     public void levelUp()
     {
         playerlevel++;
-
-
         currentXP = 0;
-
         experienceForLevelUp += 5;
 
         Debug.Log("Level Up !!");
         Debug.Log("Current Level: " + playerlevel);
 
-        levelUpScreen.SetActive(true);
+        if (levelUpScreen != null)
+            levelUpScreen.SetActive(true);
 
-
-        UpgradeManager.Instance.GenerateChoices();
+        if (UpgradeManager.Instance != null)
+            UpgradeManager.Instance.GenerateChoices();
 
         Time.timeScale = 0f;
     }
-
-
-
-
 
     private void SpawnDeactive()
     {
@@ -97,7 +90,7 @@ public class GameMaster : MonoBehaviour
         }
     }
 
-    private void SpawnTriggerActive()
+    public void SpawnTriggerActive()
     {
         foreach (GameObject trigger in spawnTriggers)
         {
@@ -105,8 +98,7 @@ public class GameMaster : MonoBehaviour
         }
     }
 
-
-    private void SpawnTriggerDeactive()
+    public void SpawnTriggerDeactive() // Made public so triggers can call it
     {
         foreach (GameObject trigger in spawnTriggers)
         {
@@ -114,5 +106,19 @@ public class GameMaster : MonoBehaviour
         }
     }
 
+    public void OpenDoors()
+    {
+        foreach (GameObject door in Doors)
+        {
+            if (door != null) door.SetActive(false);
+        }
+    }
 
+    public void CloseDoors()
+    {
+        foreach (GameObject door in Doors)
+        {
+            if (door != null) door.SetActive(true);
+        }
+    }
 }
