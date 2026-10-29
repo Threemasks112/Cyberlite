@@ -8,6 +8,10 @@ public class UISatsScripts : MonoBehaviour
     public Slider healthSlider;
     public PlayerHealth playerHealth; // finds the player automatically if left empty
 
+    [Header("Dash_Cooldown_Bar")]
+    public Slider dashSlider;
+    public PlayerController playerController; // finds the player automatically if left empty
+
     [Header("Stat_Texts")]
     public TextMeshProUGUI damageText;
     public TextMeshProUGUI fireRateText;
@@ -29,6 +33,22 @@ public class UISatsScripts : MonoBehaviour
         {
             healthSlider.maxValue = playerHealth.maxHealth;
             healthSlider.value = playerHealth.currentHealth;
+        }
+
+        if (playerController == null)
+        {
+            playerController = FindFirstObjectByType<PlayerController>();
+        }
+        if (playerController != null)
+        {
+            // Bar is full right after dashing, goes down, and hides when dash is ready again
+            bool onCooldown = playerController.DashCooldownTimer > 0;
+            dashSlider.gameObject.SetActive(onCooldown);
+            if (onCooldown)
+            {
+                dashSlider.maxValue = playerController.DashCooldown;
+                dashSlider.value = playerController.DashCooldownTimer;
+            }
         }
 
         damageText.text = "Damage: " + stats.Damage;
