@@ -958,7 +958,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 5807544984483670356, guid: 3a0e62c58a374eb42b3a1d045621b8a6, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: bc819874f76a04b4ead56b78bf785567, type: 3}
+  m_Resource: {fileID: 8300000, guid: f5beb1969ee0a3f47be99bba0baee3bf, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
@@ -1889,6 +1889,7 @@ GameObject:
   - component: {fileID: 404924243}
   - component: {fileID: 404924245}
   - component: {fileID: 404924244}
+  - component: {fileID: 404924246}
   m_Layer: 5
   m_Name: CyberLite(GameName)
   m_TagString: Untagged
@@ -2015,6 +2016,28 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 404924242}
   m_CullTransparentMesh: 1
+--- !u!114 &404924246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 404924242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c237bd728dcda1448bfa073bb8bac156, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GlitchTitle
+  titleText: {fileID: 0}
+  minTimeBetweenGlitches: 1.5
+  maxTimeBetweenGlitches: 4
+  glitchDuration: 0.3
+  glitchFrameTime: 0.04
+  maxOffset: 8
+  lettersToSwap: 2
+  glitchSymbols: '#$%&@!?/\<>[]{}01'
+  glitchColor1: {r: 0, g: 1, b: 1, a: 1}
+  glitchColor2: {r: 1, g: 0, b: 1, a: 1}
 --- !u!1 &446440260
 GameObject:
   m_ObjectHideFlags: 0
