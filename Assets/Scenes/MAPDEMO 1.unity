@@ -1637,6 +1637,7 @@ GameObject:
   - component: {fileID: 214428203}
   - component: {fileID: 214428205}
   - component: {fileID: 214428204}
+  - component: {fileID: 214428206}
   m_Layer: 5
   m_Name: HeartIcon
   m_TagString: Untagged
@@ -1701,6 +1702,26 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 214428202}
   m_CullTransparentMesh: 1
+--- !u!114 &214428206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214428202}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45909acc0d6b19840b1f85dc8ca261d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeartBeat
+  playerHealth: {fileID: 0}
+  fullHealthBPM: 60
+  halfHealthBPM: 100
+  lowHealthBPM: 170
+  halfHealthPercent: 0.5
+  lowHealthPercent: 0.3
+  beatSize: 0.2
+  speedChangeRate: 3
 --- !u!1 &248918894
 GameObject:
   m_ObjectHideFlags: 0
