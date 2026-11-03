@@ -1722,6 +1722,8 @@ MonoBehaviour:
   lowHealthPercent: 0.3
   beatSize: 0.2
   speedChangeRate: 3
+  lowHealthColor: {r: 1, g: 0.1, b: 0.1, a: 1}
+  flashAmount: 0.5
 --- !u!1 &248918894
 GameObject:
   m_ObjectHideFlags: 0
@@ -11903,10 +11905,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1166872949}
-  - {fileID: 823168668}
   - {fileID: 45458014}
   - {fileID: 1165932742}
   - {fileID: 271358142}
+  - {fileID: 823168668}
   m_Father: {fileID: 1510855208}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}

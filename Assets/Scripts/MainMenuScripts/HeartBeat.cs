@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 // Put this on the heart icon. It makes the heart pulse faster as the player loses health.
 public class HeartBeat : MonoBehaviour
@@ -18,6 +19,12 @@ public class HeartBeat : MonoBehaviour
     public float beatSize = 0.2f;       // how much bigger the heart gets on a beat (0.2 = 20%)
     public float speedChangeRate = 3f;  // how fast the speed changes between tiers (so it doesn't jump)
 
+    [Header("Low Health Color")]
+    public Color lowHealthColor = new Color(1f, 0.1f, 0.1f); // the tint at 0 HP
+    [Range(0f, 1f)] public float flashAmount = 0.5f;          // extra red on each beat when low
+
+    private Image heartImage;
+    private Color startColor;
     private Vector3 startScale;
     private float currentBPM;
     private float beatProgress; // goes 0 -> 1 during each heartbeat, then starts over
@@ -26,6 +33,9 @@ public class HeartBeat : MonoBehaviour
     {
         startScale = transform.localScale;
         currentBPM = fullHealthBPM;
+
+        heartImage = GetComponent<Image>();
+        if (heartImage != null) startColor = heartImage.color;
     }
 
     void Update()
@@ -56,6 +66,28 @@ public class HeartBeat : MonoBehaviour
         float pulse = Thump(beatProgress, 0f, 0.15f) + 0.6f * Thump(beatProgress, 0.22f, 0.15f);
 
         transform.localScale = startScale * (1f + pulse * beatSize);
+
+        UpdateColor(healthPercent, pulse);
+    }
+
+    void UpdateColor(float healthPercent, float pulse)
+    {
+        if (heartImage == null) return;
+
+        // 0 at 30% HP (or more), going up to 1 at 0 HP. So the lower the HP, the redder the heart.
+        float redness = 0f;
+        if (healthPercent < lowHealthPercent)
+        {
+            redness = 1f - (healthPercent / lowHealthPercent);
+        }
+
+        // When low, each beat flashes a bit extra red
+        if (healthPercent < lowHealthPercent)
+        {
+            redness += pulse * flashAmount;
+        }
+
+        heartImage.color = Color.Lerp(startColor, lowHealthColor, Mathf.Clamp01(redness));
     }
 
     // Returns a smooth bump from 0 up to 1 and back to 0, starting at 'start' and lasting 'length'
