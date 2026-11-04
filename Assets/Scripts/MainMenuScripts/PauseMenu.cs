@@ -5,6 +5,8 @@ public class PauseMenu : MonoBehaviour
 {
     public GameObject PauseMenuPanel;
     public GameObject OptionsPanel;
+    public GameObject ShowStatsPanel;
+
 
     public string MainMenuScene = "Main Menu";
 
@@ -45,6 +47,7 @@ public class PauseMenu : MonoBehaviour
         IsPaused = true;
 
         PauseMenuPanel.SetActive(true);
+        ShowStatsPanel.SetActive(true);
     }
 
     
@@ -54,6 +57,7 @@ public class PauseMenu : MonoBehaviour
         IsPaused = false;
 
         PauseMenuPanel.SetActive(false);
+        ShowStatsPanel.SetActive(false);
         OptionsPanel.SetActive(false);
     }
 
