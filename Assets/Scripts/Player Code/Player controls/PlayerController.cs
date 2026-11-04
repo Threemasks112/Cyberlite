@@ -52,6 +52,17 @@ public class PlayerController : MonoBehaviour
         get { return _isAiming; }
     }
 
+    // Used by the UI to show the dash cooldown bar
+    public float DashCooldownTimer
+    {
+        get { return _dashCDTimer; }
+    }
+
+    public float DashCooldown
+    {
+        get { return _dashCooldown; }
+    }
+
     void Start()
     {
         if (_animator == null)
