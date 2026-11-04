@@ -6,11 +6,11 @@ public class UISatsScripts : MonoBehaviour
 {
     [Header("Health_Bar")]
     public Slider healthSlider;
-    public PlayerHealth playerHealth; // finds the player automatically if left empty
+    public PlayerHealth playerHealth; 
 
     [Header("Dash_Cooldown_Bar")]
     public Slider dashSlider;
-    public PlayerController playerController; // finds the player automatically if left empty
+    public PlayerController playerController; 
 
     [Header("Stat_Texts")]
     public TextMeshProUGUI damageText;
@@ -19,9 +19,25 @@ public class UISatsScripts : MonoBehaviour
     public TextMeshProUGUI critChanceText;
     public TextMeshProUGUI critDamageText;
 
-    // Update is called once per frame so the UI shows upgrades right away
+    [Header("Stats_Panel (shown while holding TAB)")]
+    public GameObject statsPanel; 
+    public KeyCode showStatsKey = KeyCode.Tab;
+
+    void Start()
+    {
+        if (statsPanel != null) statsPanel.SetActive(false);
+    }
+
+    
     void Update()
     {
+        
+        if (statsPanel != null)
+        {
+            bool show = Input.GetKey(showStatsKey);
+            if (statsPanel.activeSelf != show) statsPanel.SetActive(show);
+        }
+
         StatsManager stats = StatsManager.Instance;
         if (stats == null) return;
 
@@ -41,7 +57,7 @@ public class UISatsScripts : MonoBehaviour
         }
         if (playerController != null)
         {
-            // Bar is full right after dashing, goes down, and hides when dash is ready again
+            
             bool onCooldown = playerController.DashCooldownTimer > 0;
             dashSlider.gameObject.SetActive(onCooldown);
             if (onCooldown)
