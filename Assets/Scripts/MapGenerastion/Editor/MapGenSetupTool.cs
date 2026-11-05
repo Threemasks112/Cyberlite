@@ -15,6 +15,10 @@ public static class MapGenSetupTool
     private const string Root = "Assets/MapGenDemo";
     private const string EnemyPrefabPath = "Assets/Objects/Prefabs/Enemy Prefab/Enemy.prefab";
 
+    // Multiplies the floor size of every demo room (and spreads props/spawn points out with it).
+    // 1 = original size, 2 = twice as wide and long. Wall height and door width are not affected.
+    private const float RoomScale = 2f;
+
     private const float WallH = 3f;
     private const float WallT = 0.5f;
     private const float DoorW = 3.5f;
@@ -191,6 +195,8 @@ public static class MapGenSetupTool
     private static Room BuildRoom(string name, float half, int exits, int spawnPoints, int perSpawn,
                                   GameObject enemy, bool startsCleared, Prop[] props)
     {
+        half *= RoomScale;
+
         var rootGo = new GameObject(name);
         var root = rootGo.transform;
         var room = rootGo.AddComponent<Room>();
@@ -220,7 +226,12 @@ public static class MapGenSetupTool
         var propsParent = new GameObject("Props").transform;
         propsParent.SetParent(root, false);
         for (int i = 0; i < props.Length; i++)
-            Cube(propsParent, $"Prop_{i}", props[i].pos, props[i].scale, propMat);
+        {
+            // Spread props out with the room and make their footprint bigger (height unchanged)
+            var pos = new Vector3(props[i].pos.x * RoomScale, props[i].pos.y, props[i].pos.z * RoomScale);
+            var size = new Vector3(props[i].scale.x * RoomScale, props[i].scale.y, props[i].scale.z * RoomScale);
+            Cube(propsParent, $"Prop_{i}", pos, size, propMat);
+        }
 
         // Player spawn (south side, facing the exits)
         var spawn = new GameObject("PlayerSpawn").transform;
