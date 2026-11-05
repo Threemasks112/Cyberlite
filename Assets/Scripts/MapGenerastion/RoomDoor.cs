@@ -24,7 +24,9 @@ public class RoomDoor : MonoBehaviour
         if (openVisual != null) openVisual.SetActive(IsOpen);
     }
 
-    private void OnTriggerEnter(Collider other)
+    // Stay (not Enter) so it also works if the player is already standing in the
+    // doorway when the room gets cleared and the door opens.
+    private void OnTriggerStay(Collider other)
     {
         if (!IsOpen || !other.CompareTag("Player")) return;
         if (MapGenerator.Instance != null)
