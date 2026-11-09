@@ -12,7 +12,7 @@ public class StatsManager : MonoBehaviour
     [Header ("Gun_Informastion")]
     public int MagazineSize = 5;
     public float FireRate = 1f;
-    public float ReloadTime = 2f;
+    public float ReloadTime = 1.5f;
     public float BulletForce = 500f; 
     private float NextFireRound = 0f; //this is to make sure the reload works.. its weird like that so plz ignore for now
 
@@ -23,11 +23,18 @@ public class StatsManager : MonoBehaviour
     public float DashSpeed = 20f;
     public float DashDurastion = 0.2f;
     public float DashCooldown = 1f;
-    public float Armor; 
+    public float Armor = 0; 
 
-    [Header("Level_one_enemy_Stats")]
+    [Header("Enemy Stats")]
     public int EnemyHealth = 100;
-    
+    public int EnemyDamage = 25; 
+    public int EnemyArmor = 0;
+
+    [Header("Enemy Stats")]
+    public int BossHealth = 4000;
+    public int BossDamage = 40; 
+    public int BossArmor = 20; 
+
 
     private void Awake()
     {

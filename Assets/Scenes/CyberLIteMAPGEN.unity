@@ -152,7 +152,7 @@ MonoBehaviour:
   CriticalChance: 0
   CriticalDamageMultiplyer: 1
   MagazineSize: 5
-  FireRate: 1
+  FireRate: 0.5
   ReloadTime: 2
   BulletForce: 500
   CurrentHealth: 100
@@ -162,6 +162,11 @@ MonoBehaviour:
   DashCooldown: 1
   Armor: 0
   EnemyHealth: 100
+  EnemyDamage: 25
+  EnemyArmor: 0
+  BossHealth: 4000
+  BossDamage: 40
+  BossArmor: 20
 --- !u!4 &23791404
 Transform:
   m_ObjectHideFlags: 0
@@ -3786,6 +3791,66 @@ PrefabInstance:
     - target: {fileID: 2154770250246145336, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
       propertyPath: m_Name
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3719876758594043593, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4892590859894262653, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4892590859894262653, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4892590859894262653, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.27
+      objectReference: {fileID: 0}
+    - target: {fileID: 7091118227862700204, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.2698
+      objectReference: {fileID: 0}
+    - target: {fileID: 7091118227862700204, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.2521
+      objectReference: {fileID: 0}
+    - target: {fileID: 7091118227862700204, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.0107
+      objectReference: {fileID: 0}
+    - target: {fileID: 7091118227862700204, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.50504917
+      objectReference: {fileID: 0}
+    - target: {fileID: 7091118227862700204, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.49605078
+      objectReference: {fileID: 0}
+    - target: {fileID: 7091118227862700204, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.50005805
+      objectReference: {fileID: 0}
+    - target: {fileID: 7091118227862700204, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.49879953
+      objectReference: {fileID: 0}
+    - target: {fileID: 7091118227862700204, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -89.264
+      objectReference: {fileID: 0}
+    - target: {fileID: 7091118227862700204, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 52.898
+      objectReference: {fileID: 0}
+    - target: {fileID: 7091118227862700204, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 36.974
+      objectReference: {fileID: 0}
+    - target: {fileID: 8488430068053856796, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
+      propertyPath: m_Radius
+      value: 0.22
       objectReference: {fileID: 0}
     - target: {fileID: 9119000606304657148, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
       propertyPath: m_LocalPosition.x

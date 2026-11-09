@@ -2,15 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Hades-style run generator.
-///
-/// Flow: Start room (startChoices doors) -> combat room -> (choicesPerRoom doors) -> ...
-///       -> after 'roomsBeforeBoss' combat rooms the only exit leads to the boss room.
-///
-/// Only ONE room exists at a time. When the player walks through a door the old room is
-/// destroyed and the chosen prefab is spawned at 'roomOrigin'.
-/// </summary>
 public class MapGenerator : MonoBehaviour
 {
     public static MapGenerator Instance { get; private set; }
@@ -128,8 +119,6 @@ public class MapGenerator : MonoBehaviour
 
         if (CurrentRoom != null)
         {
-            // Deactivate first: Destroy is delayed until end of frame and the old
-            // room's triggers would otherwise overlap the new room for one frame.
             CurrentRoom.gameObject.SetActive(false);
             Destroy(CurrentRoom.gameObject);
         }

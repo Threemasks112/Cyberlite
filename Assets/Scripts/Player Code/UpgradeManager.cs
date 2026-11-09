@@ -53,6 +53,7 @@ public class UpgradeManager : MonoBehaviour
         {
         case UpgradeType.Damage:
             StatsManager.Instance.Damage += 5;
+            StatsManager.Instance.EnemyHealth += 2;
             break;
 
         case UpgradeType.CriticalChance:
