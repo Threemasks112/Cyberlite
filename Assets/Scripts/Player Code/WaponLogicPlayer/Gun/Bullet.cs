@@ -24,7 +24,9 @@ public class Bullet : MonoBehaviour
         EnemyAI enemy = collision.gameObject.GetComponent<EnemyAI>();
         if (enemy != null)
         {
-            enemy.TakeDamage(damage);
+            // Use the player's current Damage stat (falls back to the Inspector value if there's no StatsManager)
+            int finalDamage = StatsManager.Instance != null ? StatsManager.Instance.Damage : damage;
+            enemy.TakeDamage(finalDamage);
         }
 
         Destroy(gameObject);
