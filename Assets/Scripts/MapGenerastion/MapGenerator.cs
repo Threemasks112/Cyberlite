@@ -27,6 +27,8 @@ public class MapGenerator : MonoBehaviour
 
     [Header("Placement")]
     [SerializeField] private Vector3 roomOrigin = Vector3.zero;
+    [Tooltip("Rotation applied to every spawned room (degrees). Y = 45 lines rooms up with the isometric camera.")]
+    [SerializeField] private Vector3 roomRotation = new Vector3(0f, 45f, 0f);
     [Tooltip("Leave empty to find the object tagged 'Player'.")]
     [SerializeField] private Transform player;
 
@@ -123,7 +125,8 @@ public class MapGenerator : MonoBehaviour
             Destroy(CurrentRoom.gameObject);
         }
 
-        CurrentRoom = Instantiate(prefab, roomOrigin, Quaternion.identity);
+        var rotation = Quaternion.Euler(roomRotation) * Quaternion.Euler(0f, prefab.extraYRotation, 0f);
+        CurrentRoom = Instantiate(prefab, roomOrigin, rotation);
         CurrentRoom.name = $"{prefab.name} (depth {Depth})";
         if (Depth > 0 && Depth <= roomsBeforeBoss) history.Add(prefab);
 
