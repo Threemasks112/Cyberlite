@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72248db92eca9304ebac63a11d2f879b, type: 3}
+  m_Name: MaelstromRoomPool
+  m_EditorClassIdentifier: Assembly-CSharp::RoomPool
+  rooms:
+  - prefab: {fileID: 4572766236909098961, guid: 458d753d86f80a6479e5a87fc2a3ca54, type: 3}
+    weight: 1
+    minDepth: 1
+    maxDepth: 99
+  - prefab: {fileID: 7384559550469580726, guid: 59acfc49d59e1b84c98dfc41ece4ab60, type: 3}
+    weight: 1
+    minDepth: 1
+    maxDepth: 99
+  - prefab: {fileID: 1133633388592829535, guid: c3dc9bbcca8bbb54cbcaeb7fd5efa763, type: 3}
+    weight: 1
+    minDepth: 1
+    maxDepth: 99
+  - prefab: {fileID: 5981846012619977685, guid: 4d6d62e050466c04a9ad184026f4c349, type: 3}
+    weight: 1
+    minDepth: 1
+    maxDepth: 99
+  - prefab: {fileID: 2182447292392373694, guid: 6fb1b9301a16df340aab938547e7e689, type: 3}
+    weight: 1
+    minDepth: 1
+    maxDepth: 99
+  - prefab: {fileID: 5343926503196918636, guid: c3c43eca75ce22845aa2499f3c45e26d, type: 3}
+    weight: 1
+    minDepth: 1
+    maxDepth: 99

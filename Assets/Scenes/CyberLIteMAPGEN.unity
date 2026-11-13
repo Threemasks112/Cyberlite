@@ -5803,11 +5803,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f533a64235be26b4e9858654d5aa1b6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapGenerator
-  startRoomPrefab: {fileID: 4307951132359158316, guid: 004c215833807a44aa9464598464ca6a, type: 3}
-  combatPool: {fileID: 11400000, guid: 2c71fdf3e67825c4a9cd23990a49f067, type: 2}
-  bossRoomPrefab: {fileID: 5575578186182422857, guid: 1c597e794d0a29e4d9c55a082e1a066b, type: 3}
+  startRoomPrefab: {fileID: 2207793199787770497, guid: 85087d679264dac41ac2b988237cc3e4, type: 3}
+  combatPool: {fileID: 11400000, guid: 1f7a09c20a7beda4fa1b1495a73017b9, type: 2}
+  bossRoomPrefab: {fileID: 7163296205617585706, guid: f033b668c92a79d488787ab028992979, type: 3}
   roomsBeforeBoss: 4
-  startChoices: 3
+  startChoices: 2
   choicesPerRoom: 2
   avoidRecent: 2
   randomSeed: 1
