@@ -11,7 +11,6 @@ public class GunLogic : MonoBehaviour
     private bool isReloading;
     private float reloadFinishTime;
 
-    // Read-only access for UI etc.
     public int CurrentAmmo => currentAmmo;
     public int MagazineSize => magazineSize;
     public float FireRate => GetFireRate();
@@ -28,13 +27,13 @@ public class GunLogic : MonoBehaviour
         currentAmmo = magazineSize;
     }
 
-    void Update()
+    // LateUpdate runs after Animator updates the hand bone, matching LaserSight's exact frame
+    void LateUpdate()
     {
         if (playerController == null || muzzlePoint == null || bulletPrefab == null) return;
 
         SyncMagazineSize();
 
-        // Finish reload when the timer is done (runs even while walking/dashing)
         if (isReloading)
         {
             if (Time.time >= reloadFinishTime)
@@ -45,21 +44,18 @@ public class GunLogic : MonoBehaviour
             return;
         }
 
-        // Safety net: if empty without a reload running, start one
         if (currentAmmo <= 0)
         {
             StartReload();
             return;
         }
 
-        // Manual reload on 'R' at any time (aiming or running)
         if (Input.GetKeyDown(KeyCode.R) && currentAmmo < magazineSize)
         {
             StartReload();
             return;
         }
 
-        // Shoot only while aiming
         if (Input.GetMouseButton(0) && playerController.IsAiming && Time.time >= nextFireTime)
         {
             nextFireTime = Time.time + GetFireRate();
@@ -107,6 +103,13 @@ public class GunLogic : MonoBehaviour
 
     void Shoot()
     {
-        Instantiate(bulletPrefab, muzzlePoint.position, muzzlePoint.rotation);
+        Vector3 flatForward = Vector3.ProjectOnPlane(muzzlePoint.forward, Vector3.up);
+        if (flatForward.sqrMagnitude < 0.001f)
+        {
+            flatForward = Vector3.ProjectOnPlane(playerController.transform.forward, Vector3.up);
+        }
+
+        Quaternion flatRotation = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
+        Instantiate(bulletPrefab, muzzlePoint.position, flatRotation);
     }
 }
