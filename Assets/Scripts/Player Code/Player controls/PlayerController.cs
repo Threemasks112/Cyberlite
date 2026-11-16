@@ -48,9 +48,10 @@ public class PlayerController : MonoBehaviour
 
     public bool IsAiming
     {
-        get { return enabled && _isAiming; }
+        get { return _isAiming; }
     }
 
+    // Used by the UI to show the dash cooldown bar
     public float DashCooldownTimer
     {
         get { return _dashCDTimer; }
@@ -59,33 +60,6 @@ public class PlayerController : MonoBehaviour
     public float DashCooldown
     {
         get { return _dashCooldown; }
-    }
-
-    public void OnPlayerDeath()
-    {
-        _isAiming = false;
-        _isDashing = false;
-        StopAllCoroutines();
-
-        if (_greenTintOverlay != null)
-        {
-            _greenTintOverlay.SetActive(false);
-        }
-
-        for (int i = 0; i < _gunRenderers.Count; i++)
-        {
-            if (_gunRenderers[i] != null)
-            {
-                _gunRenderers[i].enabled = false;
-            }
-        }
-
-        if (_rb != null)
-        {
-            _rb.linearVelocity = Vector3.zero;
-        }
-
-        enabled = false;
     }
 
     void Start()
@@ -107,10 +81,10 @@ public class PlayerController : MonoBehaviour
 
         if (_gunModel != null)
         {
-            
+            // Keep Gun GameObject active so GunLogic keeps reloading in the background
             _gunModel.SetActive(true);
 
-           
+            // Cache only the meshes that are active by default (ignores disabled placeholder meshes)
             foreach (Renderer r in _gunModel.GetComponentsInChildren<Renderer>(true))
             {
                 if (r.enabled)

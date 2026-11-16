@@ -1,154 +1,31 @@
-using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.SceneManagement;
+using UnityEngine.SceneManagement; // Required to manage and load scenes
 
 public class PlayerHealth : MonoBehaviour
 {
     public int maxHealth = 100;
     public int currentHealth;
 
-    [Header("Screen Damage Flash")]
-    [SerializeField] private Image _damageFlashOverlay;
-    [SerializeField] private float _screenFlashDuration = 0.35f;
-    [SerializeField] private float _maxFlashAlpha = 0.45f;
-
-    [Header("Character Hit & Death Feedback")]
-    [ColorUsage(true, true)]
-    [SerializeField] private Color _hitFlashColor = new Color(3f, 0.15f, 0.15f, 1f);
-    [SerializeField] private float _hitFlashDuration = 0.12f;
-    [SerializeField] private Animator _animator;
-    [SerializeField] private float _deathRestartDelay = 2.5f;
-
-    private bool _isDead = false;
-    private Coroutine _screenFlashCoroutine;
-    private Coroutine _meshFlashCoroutine;
-
-    private SkinnedMeshRenderer[] _skinnedRenderers;
-    private MaterialPropertyBlock _propBlock;
-
-    public bool IsDead => _isDead;
-
-    private void Awake()
-    {
-        if (_animator == null)
-        {
-            _animator = GetComponentInChildren<Animator>();
-        }
-
-        _skinnedRenderers = GetComponentsInChildren<SkinnedMeshRenderer>();
-        _propBlock = new MaterialPropertyBlock();
-    }
-
     private void Start()
     {
         currentHealth = maxHealth;
-
-        if (_damageFlashOverlay != null)
-        {
-            Color c = _damageFlashOverlay.color;
-            c.a = 0f;
-            _damageFlashOverlay.color = c;
-            _damageFlashOverlay.raycastTarget = false;
-        }
     }
 
     public void TakeDamage(int damage)
     {
-        if (_isDead) return;
-
         currentHealth -= damage;
         Debug.Log("Player took " + damage + " damage! HP left: " + currentHealth);
 
-        if (_damageFlashOverlay != null)
-        {
-            if (_screenFlashCoroutine != null) StopCoroutine(_screenFlashCoroutine);
-            _screenFlashCoroutine = StartCoroutine(ScreenFlashRoutine());
-        }
-
-        if (_meshFlashCoroutine != null) StopCoroutine(_meshFlashCoroutine);
-        _meshFlashCoroutine = StartCoroutine(MeshHitFlashRoutine());
-
         if (currentHealth <= 0)
         {
-            Die();
+            Debug.Log("Game Over - Player died!");
+            RestartGame();
         }
     }
 
-    private IEnumerator MeshHitFlashRoutine()
+    private void RestartGame()
     {
-        if (_skinnedRenderers == null || _skinnedRenderers.Length == 0) yield break;
-
-        _propBlock.SetColor("_BaseColor", _hitFlashColor);
-        _propBlock.SetColor("_Color", _hitFlashColor);
-        for (int i = 0; i < _skinnedRenderers.Length; i++)
-        {
-            if (_skinnedRenderers[i] != null) _skinnedRenderers[i].SetPropertyBlock(_propBlock);
-        }
-
-        yield return new WaitForSecondsRealtime(_hitFlashDuration);
-
-        _propBlock.Clear();
-        for (int i = 0; i < _skinnedRenderers.Length; i++)
-        {
-            if (_skinnedRenderers[i] != null) _skinnedRenderers[i].SetPropertyBlock(_propBlock);
-        }
-    }
-
-    private IEnumerator ScreenFlashRoutine()
-    {
-        Color c = _damageFlashOverlay.color;
-        c.a = _maxFlashAlpha;
-        _damageFlashOverlay.color = c;
-
-        float elapsed = 0f;
-        while (elapsed < _screenFlashDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            c.a = Mathf.Lerp(_maxFlashAlpha, 0f, elapsed / _screenFlashDuration);
-            _damageFlashOverlay.color = c;
-            yield return null;
-        }
-
-        c.a = 0f;
-        _damageFlashOverlay.color = c;
-    }
-
-    private void Die()
-    {
-        _isDead = true;
-        Debug.Log("Game Over - Player died!");
-
-        Time.timeScale = 1f;
-        Time.fixedDeltaTime = 0.02f;
-
-        PlayerController controller = GetComponent<PlayerController>();
-        if (controller != null)
-        {
-            controller.OnPlayerDeath();
-        }
-
-        Rigidbody rb = GetComponent<Rigidbody>();
-        if (rb != null)
-        {
-            rb.linearVelocity = Vector3.zero;
-            rb.isKinematic = true;
-        }
-
-        if (_animator != null)
-        {
-            _animator.SetBool("isAiming", false);
-            _animator.SetBool("isRunning", false);
-            _animator.SetBool("isDashing", false);
-            _animator.SetTrigger("Die");
-        }
-
-        StartCoroutine(RestartAfterDelay());
-    }
-
-    private IEnumerator RestartAfterDelay()
-    {
-        yield return new WaitForSecondsRealtime(_deathRestartDelay);
+        // Reloads the currently active scene to restart the level
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }

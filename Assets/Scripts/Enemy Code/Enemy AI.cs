@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -15,13 +14,7 @@ public class EnemyAI : MonoBehaviour
     [Header("Movement Speeds")]
     public float walkSpeed = 2f;
     public float runSpeed = 5f;
-    public float lungeSpeed = 8f;
-
-    [Header("Hit & Death Feedback")]
-    [ColorUsage(true, true)]
-    [SerializeField] private Color _hitFlashColor = new Color(3f, 0.15f, 0.15f, 1f);
-    [SerializeField] private float _hitFlashDuration = 0.12f;
-    [SerializeField] private float _deathDestroyDelay = 3.0f;
+    public float lungeSpeed = 8f; // Extra forward momentum speed during punch windup!
 
     // Patroling
     public Vector3 walkPoint;
@@ -40,12 +33,6 @@ public class EnemyAI : MonoBehaviour
     public float sightRange = 15f;
     public float attackRange = 2.5f;
     public bool playerInSightRange, playerInAttackRange;
-    private bool isDead = false;
-
-    private PlayerHealth _playerHealth;
-    private Renderer[] _renderers;
-    private MaterialPropertyBlock _propBlock;
-    private Coroutine _hitFlashCoroutine;
 
     private void Awake()
     {
@@ -58,11 +45,6 @@ public class EnemyAI : MonoBehaviour
             }
         }
 
-        if (player != null)
-        {
-            _playerHealth = player.GetComponent<PlayerHealth>();
-        }
-
         if (agent == null)
         {
             agent = GetComponent<NavMeshAgent>();
@@ -72,22 +54,13 @@ public class EnemyAI : MonoBehaviour
         {
             animator = GetComponentInChildren<Animator>();
         }
-
-        _renderers = GetComponentsInChildren<Renderer>();
-        _propBlock = new MaterialPropertyBlock();
     }
 
     private void Update()
     {
-        if (isDead || player == null) return;
+        if (player == null) return;
 
-        // Immediately stop chasing, lunging, and attacking once the player dies
-        if (_playerHealth != null && _playerHealth.IsDead)
-        {
-            StopOnPlayerDeath();
-            return;
-        }
-
+        // If currently committing to an active punch windup/lunge, do not interrupt
         if (isAttackingCommit) return;
 
         Vector3 enemyPos = transform.position;
@@ -101,28 +74,6 @@ public class EnemyAI : MonoBehaviour
         if (!playerInSightRange && !playerInAttackRange) Patroling();
         if (playerInSightRange && !playerInAttackRange) ChasePlayer();
         if (playerInAttackRange && playerInSightRange) AttackPlayer();
-    }
-
-    private void StopOnPlayerDeath()
-    {
-        if (isAttackingCommit)
-        {
-            isAttackingCommit = false;
-            CancelInvoke(nameof(StopLungeMovement));
-            CancelInvoke(nameof(UnlockAttackCommitment));
-        }
-
-        if (agent != null && agent.enabled && agent.isOnNavMesh)
-        {
-            agent.isStopped = true;
-            agent.velocity = Vector3.zero;
-        }
-
-        if (animator != null)
-        {
-            animator.ResetTrigger("Attack");
-            animator.SetFloat("Speed", 0f);
-        }
     }
 
     private void Patroling()
@@ -201,11 +152,13 @@ public class EnemyAI : MonoBehaviour
     {
         isIdling = false;
 
+        // Smoothly face the player
         Vector3 lookTarget = new Vector3(player.position.x, transform.position.y, player.position.z);
         transform.LookAt(lookTarget);
 
         if (!alreadyAttacked)
         {
+            // 1. Play Trigger
             if (animator != null)
             {
                 animator.SetTrigger("Attack");
@@ -214,11 +167,15 @@ public class EnemyAI : MonoBehaviour
             alreadyAttacked = true;
             isAttackingCommit = true;
 
+            // 2. Perform forward Lunge momentum while swinging fist
             agent.isStopped = false;
             agent.speed = lungeSpeed;
             agent.SetDestination(player.position);
 
+            // 3. Stop movement right before impact (0.35s in, right before Frame 38)
             Invoke(nameof(StopLungeMovement), 0.35f);
+
+            // 4. Reset commitment and attack availability
             Invoke(nameof(UnlockAttackCommitment), 0.7f);
             Invoke(nameof(ResetAttack), timeBetweenAttacks);
         }
@@ -226,8 +183,7 @@ public class EnemyAI : MonoBehaviour
 
     private void StopLungeMovement()
     {
-        if (isDead) return;
-
+        // Lock feet in place right before damage frame hits
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
 
@@ -242,91 +198,48 @@ public class EnemyAI : MonoBehaviour
         isAttackingCommit = false;
     }
 
+    // MISSING METHOD ADDED HERE:
     private void ResetAttack()
     {
         alreadyAttacked = false;
     }
 
+    // Called automatically by Animation Event on Frame 38!
     public void ApplyDamage()
     {
-        if (isDead || player == null) return;
-        if (_playerHealth != null && _playerHealth.IsDead) return;
+        if (player == null) return;
 
+        // Give a +1.2f distance buffer on hit frame so even a sprinting player gets caught by the hit
         if (Vector3.Distance(transform.position, player.position) <= attackRange + 1.2f)
         {
-            if (_playerHealth != null)
+            PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
+            if (playerHealth != null)
             {
-                _playerHealth.TakeDamage(attackDamage);
+                playerHealth.TakeDamage(attackDamage);
+                Debug.Log("Punch hit landed at Frame 38!");
             }
         }
     }
 
     public void TakeDamage(int damage)
     {
-        if (isDead) return;
-
         health -= damage;
 
-        if (_hitFlashCoroutine != null) StopCoroutine(_hitFlashCoroutine);
-        _hitFlashCoroutine = StartCoroutine(HitFlashRoutine());
-
-        if (health <= 0)
-        {
-            Die();
-        }
+        if (health <= 0) Invoke(nameof(DestroyEnemy), 0.5f);
     }
 
-    private IEnumerator HitFlashRoutine()
+    private void DestroyEnemy()
     {
-        if (_renderers == null || _renderers.Length == 0) yield break;
-
-        _propBlock.SetColor("_BaseColor", _hitFlashColor);
-        _propBlock.SetColor("_Color", _hitFlashColor);
-        for (int i = 0; i < _renderers.Length; i++)
-        {
-            if (_renderers[i] != null) _renderers[i].SetPropertyBlock(_propBlock);
-        }
-
-        yield return new WaitForSeconds(_hitFlashDuration);
-
-        _propBlock.Clear();
-        for (int i = 0; i < _renderers.Length; i++)
-        {
-            if (_renderers[i] != null) _renderers[i].SetPropertyBlock(_propBlock);
-        }
-    }
-
-    private void Die()
-    {
-        isDead = true;
-        isAttackingCommit = false;
-        CancelInvoke();
-
-        if (agent != null && agent.enabled)
-        {
-            agent.isStopped = true;
-            agent.velocity = Vector3.zero;
-            agent.enabled = false;
-        }
-
-        foreach (Collider col in GetComponentsInChildren<Collider>())
-        {
-            col.enabled = false;
-        }
-
-        if (animator != null)
-        {
-            animator.SetFloat("Speed", 0f);
-            animator.ResetTrigger("Attack");
-            animator.SetTrigger("Die");
-        }
-
+        // Tell the GameMaster this enemy is dead before destroying the object
         if (GameMaster.Instance != null)
         {
             GameMaster.Instance.RegisterDeadEnemy();
+
+            // Optional: Give the player XP for the kill here too!
+            // GameMaster.Instance.AddXP(1); 
         }
 
-        Destroy(gameObject, _deathDestroyDelay);
+        Destroy(gameObject);
     }
 
     private void OnDrawGizmosSelected()

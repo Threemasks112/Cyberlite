@@ -114,10 +114,6 @@ MonoBehaviour:
   attackDamage: 50
   walkSpeed: 2
   runSpeed: 8
-  lungeSpeed: 8
-  _hitFlashColor: {r: 1, g: 0, b: 0.041718483, a: 1}
-  _hitFlashDuration: 0.1
-  _deathDestroyDelay: 3
   walkPoint: {x: 0, y: 0, z: 0}
   walkPointRange: 10
   idleTime: 2
