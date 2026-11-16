@@ -11,7 +11,6 @@ public class GunLogic : MonoBehaviour
     private bool isReloading;
     private float reloadFinishTime;
 
-    // Read-only access for UI etc.
     public int CurrentAmmo => currentAmmo;
     public int MagazineSize => magazineSize;
     public float FireRate => GetFireRate();
@@ -28,19 +27,13 @@ public class GunLogic : MonoBehaviour
         currentAmmo = magazineSize;
     }
 
-    void OnDisable()
-    {
-        // If the gun gets disabled mid-reload, cancel it so it doesn't get stuck
-        isReloading = false;
-    }
-
-    void Update()
+    // LateUpdate runs after Animator updates the hand bone, matching LaserSight's exact frame
+    void LateUpdate()
     {
         if (playerController == null || muzzlePoint == null || bulletPrefab == null) return;
 
         SyncMagazineSize();
 
-        // Finish reload when the timer is done
         if (isReloading)
         {
             if (Time.time >= reloadFinishTime)
@@ -48,11 +41,16 @@ public class GunLogic : MonoBehaviour
                 currentAmmo = magazineSize;
                 isReloading = false;
             }
-            return; // can't shoot while reloading
+            return;
         }
 
-        // Safety net: if we're ever empty without a reload running, start one
         if (currentAmmo <= 0)
+        {
+            StartReload();
+            return;
+        }
+
+        if (Input.GetKeyDown(KeyCode.R) && currentAmmo < magazineSize)
         {
             StartReload();
             return;
@@ -64,7 +62,6 @@ public class GunLogic : MonoBehaviour
             Shoot();
             currentAmmo--;
 
-            // Auto reload when the magazine is empty
             if (currentAmmo <= 0)
             {
                 StartReload();
@@ -78,7 +75,6 @@ public class GunLogic : MonoBehaviour
         reloadFinishTime = Time.time + GetReloadTime();
     }
 
-    // Keeps the gun in sync if MagazineSize gets upgraded during the run
     void SyncMagazineSize()
     {
         int statSize = GetStatMagazineSize();
@@ -86,7 +82,6 @@ public class GunLogic : MonoBehaviour
         {
             int difference = statSize - magazineSize;
             magazineSize = statSize;
-            // Give the player the extra bullets from the upgrade right away
             currentAmmo = Mathf.Clamp(currentAmmo + difference, 0, magazineSize);
         }
     }
@@ -96,7 +91,6 @@ public class GunLogic : MonoBehaviour
         return StatsManager.Instance != null ? Mathf.Max(1, StatsManager.Instance.MagazineSize) : 5;
     }
 
-    // Seconds between shots (lower = faster). Upgrades multiply this by 0.9.
     float GetFireRate()
     {
         return StatsManager.Instance != null ? Mathf.Max(0.01f, StatsManager.Instance.FireRate) : 1f;
@@ -109,23 +103,13 @@ public class GunLogic : MonoBehaviour
 
     void Shoot()
     {
-        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        Plane groundPlane = new Plane(Vector3.up, new Vector3(0, muzzlePoint.position.y, 0));
-
-        Quaternion spawnRotation = muzzlePoint.rotation;
-
-        if (groundPlane.Raycast(ray, out float enter))
+        Vector3 flatForward = Vector3.ProjectOnPlane(muzzlePoint.forward, Vector3.up);
+        if (flatForward.sqrMagnitude < 0.001f)
         {
-            Vector3 mouseWorldPos = ray.GetPoint(enter);
-            Vector3 shootDirection = mouseWorldPos - muzzlePoint.position;
-            shootDirection.y = 0f; 
-
-            if (shootDirection != Vector3.zero)
-            {
-                spawnRotation = Quaternion.LookRotation(shootDirection);
-            }
+            flatForward = Vector3.ProjectOnPlane(playerController.transform.forward, Vector3.up);
         }
 
-        Instantiate(bulletPrefab, muzzlePoint.position, spawnRotation);
+        Quaternion flatRotation = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
+        Instantiate(bulletPrefab, muzzlePoint.position, flatRotation);
     }
 }

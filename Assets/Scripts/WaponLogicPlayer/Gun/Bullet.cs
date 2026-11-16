@@ -13,6 +13,7 @@ public class Bullet : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         if (rb != null)
         {
+            rb.useGravity = false;
             rb.linearVelocity = transform.forward * speed;
         }
 
@@ -21,10 +22,13 @@ public class Bullet : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        EnemyAI enemy = collision.gameObject.GetComponent<EnemyAI>();
+        // Ignore the player and gun colliders on spawn
+        if (collision.gameObject.CompareTag("Player") || collision.transform.root.CompareTag("Player"))
+            return;
+
+        EnemyAI enemy = collision.gameObject.GetComponentInParent<EnemyAI>();
         if (enemy != null)
         {
-            // Use the player's current Damage stat (falls back to the Inspector value if there's no StatsManager)
             int finalDamage = StatsManager.Instance != null ? StatsManager.Instance.Damage : damage;
             enemy.TakeDamage(finalDamage);
         }
