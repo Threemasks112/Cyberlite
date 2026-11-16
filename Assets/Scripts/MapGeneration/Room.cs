@@ -18,6 +18,9 @@ public class Room : MonoBehaviour
     [Tooltip("Tick for rooms with no enemies (start area, shops, rest rooms). Exits open immediately.")]
     public bool startsCleared = false;
 
+    [Tooltip("Extra Y rotation (degrees) for this room only, added on top of MapGenerator's Room Rotation. Use to fix a single room that was built facing a different way.")]
+    public float extraYRotation = 0f;
+
     public bool IsCleared { get; private set; }
 
     /// <summary>Called by MapGenerator right after the room is spawned.</summary>

@@ -8,18 +8,14 @@ public class MainMenu : MonoBehaviour
     public GameObject SoundsPanel;
     public GameObject ResolutionPanel;
     public GameObject ControlsPanel;
+    public GameObject CreditsPanel;
 
 
 
     // Main Menu Cotrolls
-    public void StartMap1()
+    public void StartMap()
     {
         SceneManager.LoadScene("MAPDEMO 1");
-    }
-
-    public void StartMap2()
-    {
-        SceneManager.LoadScene("MAPDEMO 2");
     }
 
     public void OpenOptions()
@@ -33,6 +29,12 @@ public class MainMenu : MonoBehaviour
         Application.Quit();
 
         Debug.Log("Quiting Game");
+    }
+
+    public void OpenCredits()
+    {
+        MainMenuPanel.SetActive(false);
+        CreditsPanel.SetActive(true);
     }
 
 
@@ -105,6 +107,12 @@ public class MainMenu : MonoBehaviour
     public void BackToMainMenuControls()
     {   
         ControlsPanel.SetActive(false);
+        MainMenuPanel.SetActive(true);
+    }
+
+    public void BackToMainMenuCredits()
+    {
+        CreditsPanel.SetActive(false);
         MainMenuPanel.SetActive(true);
     }
 }
