@@ -61,7 +61,7 @@ public class PauseMenu : MonoBehaviour
         IsPaused = false;
 
         PauseMenuPanel.SetActive(false);
-        ShowStatsPanel.SetActive(false);
+        ShowStatsPanel.SetActive(false); 
         OptionsPanel.SetActive(false);
     }
 
