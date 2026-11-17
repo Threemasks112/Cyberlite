@@ -80,7 +80,7 @@ public class MainMenu : MonoBehaviour
     
     public void BackToOptionsControls()
     {
-        OptionsPanel.SetActive(true);
+        MainMenuPanel.SetActive(true);
         ControlsPanel.SetActive(false);
     }
 
