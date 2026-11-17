@@ -59,7 +59,7 @@ public class MainMenu : MonoBehaviour
 
     public void OpenControls()
     {
-        OptionsPanel.SetActive(false);
+        MainMenuPanel.SetActive(false);
         ControlsPanel.SetActive(true);
     }
     
