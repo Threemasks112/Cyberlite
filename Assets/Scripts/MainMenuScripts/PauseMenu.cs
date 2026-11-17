@@ -6,6 +6,8 @@ public class PauseMenu : MonoBehaviour
     public GameObject PauseMenuPanel;
     public GameObject OptionsPanel;
     public GameObject ShowStatsPanel;
+    public GameObject SoundsPanelPause; 
+    public GameObject VideoPanelPause; 
 
 
     public string MainMenuScene = "Main Menu";
@@ -18,6 +20,8 @@ public class PauseMenu : MonoBehaviour
     {
         PauseMenuPanel.SetActive(false);
         OptionsPanel.SetActive(false);
+        SoundsPanelPause.SetActive(false);
+        VideoPanelPause.SetActive(false);
         IsPaused = false;
     }
 
@@ -50,7 +54,7 @@ public class PauseMenu : MonoBehaviour
         ShowStatsPanel.SetActive(true);
     }
 
-    
+    // Buttons
     public void ResumeGame()
     {
         Time.timeScale = timeScaleBeforePause;
@@ -84,10 +88,37 @@ public class PauseMenu : MonoBehaviour
         Debug.Log("Quiting Game");
     }
 
-    
+    // Back Buttons
     public void BackToPauseMenu()
     {
         OptionsPanel.SetActive(false);
         PauseMenuPanel.SetActive(true);
     }
+
+    public void BacktoPauseOptionsSounds()
+    {
+        SoundsPanelPause.SetActive(false);
+        OptionsPanel.SetActive(true);
+    }
+
+    public void BackToOptionsVideo()
+    {
+        VideoPanelPause.SetActive(false);
+        OptionsPanel.SetActive(true);
+    }
+
+
+    // Go to in Options
+    public void GoToSound()
+    {
+        OptionsPanel.SetActive(false);
+        SoundsPanelPause.SetActive(true);
+    }
+
+    public void GoToVideo()
+    {
+        OptionsPanel.SetActive(false);
+        VideoPanelPause.SetActive(true);
+    }
+
 }
