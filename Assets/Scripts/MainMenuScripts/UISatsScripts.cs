@@ -10,7 +10,10 @@ public class UISatsScripts : MonoBehaviour
 
     [Header("Dash_Cooldown_Bar")]
     public Slider dashSlider;
-    public PlayerController playerController; 
+    public PlayerController playerController;
+
+    [Header("Ammo_Counter")]
+    public GunLogic gunLogic;
 
     [Header("Stat_Texts")]
     public TextMeshProUGUI damageText;
@@ -67,9 +70,16 @@ public class UISatsScripts : MonoBehaviour
             }
         }
 
+        if (gunLogic == null)
+        {
+            gunLogic = FindFirstObjectByType<GunLogic>();
+        }
+
         damageText.text = "Damage: " + stats.Damage;
         fireRateText.text = "Fire Rate: " + stats.FireRate.ToString("0.00");
-        ammoText.text = "Ammo: " + stats.MagazineSize;
+        ammoText.text = gunLogic != null
+            ? "Ammo: " + gunLogic.CurrentAmmo + "/" + gunLogic.MagazineSize
+            : "Ammo: " + stats.MagazineSize + "/" + stats.MagazineSize;
         critChanceText.text = "Crit Chance: " + stats.CriticalChance + "%";
         critDamageText.text = "Crit Damage: x" + stats.CriticalDamageMultiplyer.ToString("0.0");
     }
