@@ -52,10 +52,11 @@ public class EnemyAI : MonoBehaviour
         if (player == null)
         {
             GameObject playerObj = GameObject.Find("Player");
+            if (playerObj == null)
+                playerObj = GameObject.FindWithTag("Player");
+
             if (playerObj != null)
-            {
                 player = playerObj.transform;
-            }
         }
 
         if (player != null)

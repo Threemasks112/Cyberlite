@@ -845,6 +845,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _gunModel: {fileID: 7576012083091577366}
+  _muzzlePoint: {fileID: 4892590859894262653}
   _animator: {fileID: 1015864142576702694}
   _mainCamera: {fileID: 0}
   _dashFovKick: 68
@@ -890,6 +891,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 100
   currentHealth: 100
+  _damageFlashOverlay: {fileID: 0}
+  _screenFlashDuration: 0.35
+  _maxFlashAlpha: 0.35
+  _hitFlashColor: {r: 3, g: 0.15, b: 0.15, a: 1}
+  _hitFlashDuration: 0.12
+  _animator: {fileID: 1015864142576702694}
+  _deathRestartDelay: 4
 --- !u!114 &2143691783427862112
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2669,7 +2677,7 @@ Transform:
   m_GameObject: {fileID: 7494864447039301655}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0, y: 6, z: 3.46}
+  m_LocalPosition: {x: -0, y: 6, z: 3.219}
   m_LocalScale: {x: 0.05, y: 0.05, z: 0.05}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3785,15 +3793,15 @@ PrefabInstance:
       objectReference: {fileID: 2032106689479897011}
     - target: {fileID: 2299584994481973941, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.02006194
+      value: -0.02
       objectReference: {fileID: 0}
     - target: {fileID: 2299584994481973941, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.009581638
+      value: 0.17
       objectReference: {fileID: 0}
     - target: {fileID: 2299584994481973941, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.63015896
+      value: -0.12
       objectReference: {fileID: 0}
     - target: {fileID: 2299584994481973941, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3841,35 +3849,35 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5110727659880739364, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.0069651855
+      value: 0.0069431434
       objectReference: {fileID: 0}
     - target: {fileID: 5110727659880739364, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 5.89301
+      value: 5.893108
       objectReference: {fileID: 0}
     - target: {fileID: 5110727659880739364, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.3510072
+      value: 3.3509974
       objectReference: {fileID: 0}
     - target: {fileID: 5110727659880739364, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.99911225
+      value: 0.9999939
       objectReference: {fileID: 0}
     - target: {fileID: 5110727659880739364, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.042127624
+      value: 0.003492504
       objectReference: {fileID: 0}
     - target: {fileID: 5110727659880739364, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.00000008940694
+      value: -0.0000002980232
       objectReference: {fileID: 0}
     - target: {fileID: 5110727659880739364, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.000000029802312
+      value: -0.0000002533197
       objectReference: {fileID: 0}
     - target: {fileID: 5110727659880739364, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 4.829
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 5110727659880739364, guid: c44714085a425d24faf721c2db06a236, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
@@ -4004,7 +4012,7 @@ LineRenderer:
       atime6: 0
       atime7: 0
       m_Mode: 0
-      m_ColorSpace: -1
+      m_ColorSpace: 0
       m_NumColorKeys: 2
       m_NumAlphaKeys: 2
     numCornerVertices: 0
@@ -4031,7 +4039,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LaserSight
   _gunLogic: {fileID: 5747176341829217476}
   _laserDot: {fileID: 5972887798726556878}
-  _maxDistance: 30
+  _maxDistance: 8
   _laserWidth: 0.02
   _hitLayers:
     serializedVersion: 2
@@ -4039,6 +4047,11 @@ MonoBehaviour:
 --- !u!4 &1936774974740943852 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5110727659880739364, guid: c44714085a425d24faf721c2db06a236, type: 3}
+  m_PrefabInstance: {fileID: 6632743599353668040}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4892590859894262653 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2299584994481973941, guid: c44714085a425d24faf721c2db06a236, type: 3}
   m_PrefabInstance: {fileID: 6632743599353668040}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &5747176341829217476 stripped

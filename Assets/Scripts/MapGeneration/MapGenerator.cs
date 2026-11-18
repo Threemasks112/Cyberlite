@@ -44,6 +44,7 @@ public class MapGenerator : MonoBehaviour
     private System.Random rng;
     private readonly List<Room> history = new List<Room>();
     private bool transitioning;
+    private float nextDoorTime;
 
     private void Awake()
     {
@@ -102,8 +103,9 @@ public class MapGenerator : MonoBehaviour
     /// <summary>Called by RoomDoor when the player walks through an open door.</summary>
     public void TakeDoor(RoomDoor door)
     {
-        if (transitioning || door.Destination == null) return;
+        if (transitioning || door.Destination == null || Time.unscaledTime < nextDoorTime) return;
         transitioning = true;
+        nextDoorTime = Time.unscaledTime + 0.25f;
 
         Depth++;
         LoadRoom(door.Destination);
