@@ -24,6 +24,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float _aimSpeed = 2.5f;
     [SerializeField] private LayerMask _groundLayer;
     [SerializeField] private GameObject _gunModel;
+    [SerializeField] private Transform _muzzlePoint;
 
     [Header("Animation")]
     [SerializeField] private Animator _animator;
@@ -335,24 +336,43 @@ public class PlayerController : MonoBehaviour
         if (_isAiming)
         {
             Ray ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
-            Plane aimPlane = new Plane(Vector3.up, new Vector3(0, transform.position.y, 0));
+
+            // Use the exact same Y-height as the muzzle/laser so there is zero camera parallax
+            float planeY = _muzzlePoint != null ? _muzzlePoint.position.y : transform.position.y;
+            Plane aimPlane = new Plane(Vector3.up, new Vector3(0f, planeY, 0f));
 
             if (aimPlane.Raycast(ray, out float enter))
             {
                 Vector3 mouseWorldPos = ray.GetPoint(enter);
-                Vector3 lookDirection = mouseWorldPos - transform.position;
-                lookDirection.y = 0f;
+                Vector3 toMouse = mouseWorldPos - transform.position;
+                toMouse.y = 0f;
 
-                if (lookDirection != Vector3.zero)
+                if (toMouse.sqrMagnitude > 0.001f)
                 {
-                    transform.rotation = Quaternion.LookRotation(lookDirection, Vector3.up);
+                    Quaternion targetRot = Quaternion.LookRotation(toMouse, Vector3.up);
+
+                    // Compensate for the right-hand gun offset so the laser passes straight through the cursor
+                    if (_muzzlePoint != null)
+                    {
+                        Vector3 localMuzzle = transform.InverseTransformPoint(_muzzlePoint.position);
+                        float lateralOffset = localMuzzle.x;
+                        float dist = toMouse.magnitude;
+
+                        if (dist > Mathf.Abs(lateralOffset) + 0.1f)
+                        {
+                            float angleOffset = Mathf.Asin(Mathf.Clamp(lateralOffset / dist, -0.9f, 0.9f)) * Mathf.Rad2Deg;
+                            targetRot *= Quaternion.Euler(0f, -angleOffset, 0f);
+                        }
+                    }
+
+                    transform.rotation = targetRot;
                 }
             }
         }
         else if (_skewedInput != Vector3.zero)
         {
             var rot = Quaternion.LookRotation(_skewedInput, Vector3.up);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, rot, _turnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, rot, _turnSpeed * Time.unscaledDeltaTime);
         }
     }
 
