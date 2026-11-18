@@ -6,7 +6,7 @@ public class StatPickUp : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if(other.CompareTag("Player"))
+        if(other.CompareTag("Player") && !PlayerHealth.PlayerIsDead)
         {
             GameMaster.Instance.AddXP(levelUpValue);
 

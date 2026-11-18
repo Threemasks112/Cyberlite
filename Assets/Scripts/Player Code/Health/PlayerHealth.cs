@@ -29,8 +29,13 @@ public class PlayerHealth : MonoBehaviour
 
     public bool IsDead => _isDead;
 
+    // Lets the pause menu and pickups check for death without needing a reference to the player
+    public static bool PlayerIsDead { get; private set; }
+
     private void Awake()
     {
+        PlayerIsDead = false;
+
         if (_animator == null)
         {
             _animator = GetComponentInChildren<Animator>();
@@ -133,6 +138,7 @@ public class PlayerHealth : MonoBehaviour
     private void Die()
     {
         _isDead = true;
+        PlayerIsDead = true;
         Debug.Log("Game Over - Player died!");
 
         Time.timeScale = 1f;
@@ -159,12 +165,22 @@ public class PlayerHealth : MonoBehaviour
             _animator.SetTrigger("Die");
         }
 
-        StartCoroutine(RestartAfterDelay());
+        StartCoroutine(ShowDeathScreenAfterDelay());
     }
 
-    private IEnumerator RestartAfterDelay()
+    // Scenes without a death screen restart on their own, like they always have
+    private IEnumerator ShowDeathScreenAfterDelay()
     {
         yield return new WaitForSecondsRealtime(_deathRestartDelay);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+
+        DeathScreen deathScreen = FindFirstObjectByType<DeathScreen>(FindObjectsInactive.Include);
+        if (deathScreen != null)
+        {
+            deathScreen.Show();
+        }
+        else
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
     }
 }

@@ -27,6 +27,8 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
+        if (PlayerHealth.PlayerIsDead) return;
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (!IsPaused)
