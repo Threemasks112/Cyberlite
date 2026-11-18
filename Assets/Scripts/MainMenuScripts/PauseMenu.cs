@@ -33,6 +33,14 @@ public class PauseMenu : MonoBehaviour
             {
                 Pause();
             }
+            else if (SoundsPanelPause.activeSelf)
+            {
+                BacktoPauseOptionsSounds();
+            }
+            else if (VideoPanelPause.activeSelf)
+            {
+                BackToOptionsVideo();
+            }
             else if (OptionsPanel.activeSelf)
             {
                 BackToPauseMenu();
