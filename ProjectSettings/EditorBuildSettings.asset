@@ -5,12 +5,15 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Main Menu.unity
     guid: 2246f4aa8a3c9a9468792cd69b1a0360
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/MAPDEMO 1.unity
     guid: e3920e10823ef524588c94462f373971
+  - enabled: 1
+    path: Assets/Scenes/CyberLIteMAPGEN.unity
+    guid: 1639623038627b84d96a86f19648fed0
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

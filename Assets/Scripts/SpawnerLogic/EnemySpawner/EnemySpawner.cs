@@ -1,41 +1,66 @@
-using UnityEngine;
 using System.Collections;
-
+using System.Collections.Generic;
+using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
 {
-    public Transform[] spawnPoints;
+    [Header("Spawner Settings")]
     public GameObject enemyEntity;
-    public int enemyPerSpawn = 0;
+    public List<Transform> spawnPoints = new List<Transform>();
+    public int enemyPerSpawn = 1;
+    public float minSpawnDelay = 0.2f;
+    public float maxSpawnDelay = 0.8f;
+
+    private bool hasActivated = false;
 
     public void ActivateSpawner()
     {
-        // Register every enemy up front. Enemies spawn with a delay, so registering
-        // them one by one let enemyAlive hit 0 between spawns and the room counted
-        // as "cleared" while enemies were still on their way.
-        GameMaster gm = GameMaster.Instance;
-        if (gm != null)
+        if (hasActivated) return;
+        hasActivated = true;
+
+        if (enemyEntity == null)
         {
-            for (int i = 0; i < spawnPoints.Length * enemyPerSpawn; i++)
-                gm.RegisterEnemy();
+            Debug.LogError($"EnemySpawner on '{gameObject.name}' has no enemyEntity assigned!", this);
+            return;
         }
 
-        foreach (Transform spawner in spawnPoints)
+        if (spawnPoints == null || spawnPoints.Count == 0)
         {
-            StartCoroutine(SpawnAllEnemies(spawner));
+            Debug.LogError($"EnemySpawner on '{gameObject.name}' has 0 spawnPoints assigned! Assign them on the Room prefab.", this);
+            return;
         }
+
+        StartCoroutine(SpawnAllEnemies());
     }
 
-
-    IEnumerator SpawnAllEnemies(Transform spawner)
+    private IEnumerator SpawnAllEnemies()
     {
-        for (int i = 0; i < enemyPerSpawn; i++)
-        {
-            Instantiate(enemyEntity, spawner.position, spawner.rotation);
+        GameMaster gm = GameMaster.Instance != null ? GameMaster.Instance : Object.FindAnyObjectByType<GameMaster>();
 
-            float waitTime = Random.Range(1f, 4f);
-            yield return new WaitForSeconds(waitTime);
+        for (int s = 0; s < spawnPoints.Count; s++)
+        {
+            Transform point = spawnPoints[s];
+            if (point == null)
+            {
+                Debug.LogWarning($"EnemySpawner on '{gameObject.name}': spawnPoints[{s}] is None (unassigned), skipping.", this);
+                continue;
+            }
+
+            for (int i = 0; i < enemyPerSpawn; i++)
+            {
+                Instantiate(enemyEntity, point.position, point.rotation);
+
+                if (gm != null)
+                {
+                    gm.RegisterEnemy();
+                }
+
+                if (maxSpawnDelay > 0f)
+                {
+                    float waitTime = Random.Range(minSpawnDelay, maxSpawnDelay);
+                    yield return new WaitForSeconds(waitTime);
+                }
+            }
         }
     }
-
 }

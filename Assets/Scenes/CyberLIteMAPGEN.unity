@@ -29796,7 +29796,7 @@ MonoBehaviour:
   seed: 0
   roomOrigin: {x: 500, y: 0, z: 500}
   roomRotation: {x: 0, y: -90, z: 0}
-  player: {fileID: 0}
+  player: {fileID: 1542492221}
 --- !u!4 &2144509683
 Transform:
   m_ObjectHideFlags: 0
