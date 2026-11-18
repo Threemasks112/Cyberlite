@@ -90,6 +90,6 @@ public class CyberRunStatus : MonoBehaviour
         fireRateValue.text = stats.FireRate.ToString("0.00");
         magazineValue.text = stats.MagazineSize.ToString();
         critChanceValue.text = stats.CriticalChance + "%";
-        critDamageValue.text = "x" + stats.CriticalDamageMultiplyer.ToString("0.0");
+        critDamageValue.text = "x" + stats.CritDamageFactor.ToString("0.0");
     }
 }

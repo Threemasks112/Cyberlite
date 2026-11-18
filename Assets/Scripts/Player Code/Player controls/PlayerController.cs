@@ -62,6 +62,42 @@ public class PlayerController : MonoBehaviour
         get { return _dashCooldown; }
     }
 
+    public float MoveSpeed
+    {
+        get { return _speed; }
+    }
+
+    public float DashSpeed
+    {
+        get { return _dashSpeed; }
+    }
+
+    public float DashDuration
+    {
+        get { return _dashDuration; }
+    }
+
+    public void AddMoveSpeed(float amount)
+    {
+        _speed += amount;
+        _aimSpeed += amount * 0.5f;
+    }
+
+    public void AddDashSpeed(float amount)
+    {
+        _dashSpeed += amount;
+    }
+
+    public void AddDashDuration(float amount)
+    {
+        _dashDuration += amount;
+    }
+
+    public void ReduceDashCooldown(float amount)
+    {
+        _dashCooldown = Mathf.Max(0.1f, _dashCooldown - amount);
+    }
+
     public void OnPlayerDeath()
     {
         _isAiming = false;

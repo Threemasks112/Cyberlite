@@ -57,6 +57,7 @@ public class PlayerHealth : MonoBehaviour
     {
         if (_isDead) return;
 
+        damage = ReduceByArmor(damage);
         currentHealth -= damage;
         Debug.Log("Player took " + damage + " damage! HP left: " + currentHealth);
 
@@ -73,6 +74,21 @@ public class PlayerHealth : MonoBehaviour
         {
             Die();
         }
+    }
+
+    public void AddMaxHealth(int amount)
+    {
+        maxHealth += amount;
+        currentHealth += amount;
+    }
+
+    // Each 100 armor adds another full health bar of toughness, so armor never makes the player immune
+    private int ReduceByArmor(int damage)
+    {
+        float armor = StatsManager.Instance != null ? StatsManager.Instance.Armor : 0f;
+        if (armor <= 0f) return damage;
+
+        return Mathf.Max(1, Mathf.RoundToInt(damage * 100f / (100f + armor)));
     }
 
     private IEnumerator MeshHitFlashRoutine()

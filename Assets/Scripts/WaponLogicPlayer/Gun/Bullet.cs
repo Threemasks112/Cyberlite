@@ -14,7 +14,8 @@ public class Bullet : MonoBehaviour
         if (rb != null)
         {
             rb.useGravity = false;
-            rb.linearVelocity = transform.forward * speed;
+            float speedMultiplier = StatsManager.Instance != null ? StatsManager.Instance.BulletSpeedMultiplier : 1f;
+            rb.linearVelocity = transform.forward * speed * speedMultiplier;
         }
 
         Destroy(gameObject, lifeTime);
@@ -29,7 +30,7 @@ public class Bullet : MonoBehaviour
         EnemyAI enemy = collision.gameObject.GetComponentInParent<EnemyAI>();
         if (enemy != null)
         {
-            int finalDamage = StatsManager.Instance != null ? StatsManager.Instance.Damage : damage;
+            int finalDamage = StatsManager.Instance != null ? StatsManager.Instance.RollBulletDamage() : damage;
             enemy.TakeDamage(finalDamage);
         }
 

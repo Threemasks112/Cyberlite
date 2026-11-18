@@ -110,6 +110,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   animator: {fileID: 4178371021582657710}
+  Upgradeshard: {fileID: 8410697892243131379, guid: 4b6ab7573d21e774e80194d9b60459ec, type: 3}
   health: 100
   attackDamage: 50
   walkSpeed: 2

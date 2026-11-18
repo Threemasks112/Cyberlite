@@ -81,6 +81,6 @@ public class UISatsScripts : MonoBehaviour
             ? "Ammo: " + gunLogic.CurrentAmmo + "/" + gunLogic.MagazineSize
             : "Ammo: " + stats.MagazineSize + "/" + stats.MagazineSize;
         critChanceText.text = "Crit Chance: " + stats.CriticalChance + "%";
-        critDamageText.text = "Crit Damage: x" + stats.CriticalDamageMultiplyer.ToString("0.0");
+        critDamageText.text = "Crit Damage: x" + stats.CritDamageFactor.ToString("0.0");
     }
 }
