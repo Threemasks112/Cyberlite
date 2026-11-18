@@ -3080,15 +3080,15 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4020488285
-  m_fontColor: {r: 0.36565503, g: 0.7830189, b: 0.6375817, a: 0.9372549}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
+    rgba: 4026531839
+  m_fontColor: {r: 1, g: 1, b: 1, a: 0.9372549}
+  m_enableVertexGradient: 1
+  m_colorMode: 1
   m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+    topLeft: {r: 1, g: 0, b: 0.7915807, a: 1}
+    topRight: {r: 0.5213006, g: 0.33018857, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 0, b: 0.7915807, a: 1}
+    bottomRight: {r: 0.5213006, g: 0.33018857, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
@@ -5415,15 +5415,15 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4020488285
-  m_fontColor: {r: 0.36565503, g: 0.7830189, b: 0.6375817, a: 0.9372549}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
+    rgba: 4026531839
+  m_fontColor: {r: 1, g: 1, b: 1, a: 0.9372549}
+  m_enableVertexGradient: 1
+  m_colorMode: 1
   m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+    topLeft: {r: 1, g: 0, b: 0.7915807, a: 1}
+    topRight: {r: 0.5213006, g: 0.33018857, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 0, b: 0.7915807, a: 1}
+    bottomRight: {r: 0.5213006, g: 0.33018857, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
@@ -6768,15 +6768,15 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4020488285
-  m_fontColor: {r: 0.36565503, g: 0.7830189, b: 0.6375817, a: 0.9372549}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
+    rgba: 4026531839
+  m_fontColor: {r: 1, g: 1, b: 1, a: 0.9372549}
+  m_enableVertexGradient: 1
+  m_colorMode: 1
   m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+    topLeft: {r: 1, g: 0, b: 0.7915807, a: 1}
+    topRight: {r: 0.5213006, g: 0.33018857, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 0, b: 0.7915807, a: 1}
+    bottomRight: {r: 0.5213006, g: 0.33018857, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
@@ -7975,7 +7975,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Start Game 1
+  m_text: Start Game
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c039e98f6f635b54a9228cc5f4fb86d2, type: 2}
   m_sharedMaterial: {fileID: -5593950019667604078, guid: c039e98f6f635b54a9228cc5f4fb86d2, type: 2}
@@ -7984,15 +7984,15 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4020488285
-  m_fontColor: {r: 0.36565503, g: 0.7830189, b: 0.6375817, a: 0.9372549}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
+    rgba: 4026531839
+  m_fontColor: {r: 1, g: 1, b: 1, a: 0.9372549}
+  m_enableVertexGradient: 1
+  m_colorMode: 1
   m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+    topLeft: {r: 1, g: 0, b: 0.7915807, a: 1}
+    topRight: {r: 0.5213006, g: 0.33018857, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 0, b: 0.7915807, a: 1}
+    bottomRight: {r: 0.5213006, g: 0.33018857, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
@@ -9947,15 +9947,15 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4020488285
-  m_fontColor: {r: 0.36565503, g: 0.7830189, b: 0.6375817, a: 0.9372549}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
+    rgba: 4026531839
+  m_fontColor: {r: 1, g: 1, b: 1, a: 0.9372549}
+  m_enableVertexGradient: 1
+  m_colorMode: 1
   m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+    topLeft: {r: 1, g: 0, b: 0.7915807, a: 1}
+    topRight: {r: 0.5213006, g: 0.33018857, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 0, b: 0.7915807, a: 1}
+    bottomRight: {r: 0.5213006, g: 0.33018857, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
