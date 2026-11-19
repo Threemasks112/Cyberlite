@@ -20,6 +20,16 @@ public class CyberFrame : MaskableGraphic
         SetVerticesDirty();
     }
 
+    private float lastScale;
+
+    // The window size changes the canvas scale, and with it how thick the border needs to be
+    private void LateUpdate()
+    {
+        if (border <= 0f || canvas == null || Mathf.Approximately(canvas.scaleFactor, lastScale)) return;
+        lastScale = canvas.scaleFactor;
+        SetVerticesDirty();
+    }
+
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();
@@ -28,7 +38,10 @@ public class CyberFrame : MaskableGraphic
         if (rect.width <= 0f || rect.height <= 0f) return;
 
         float cut = Mathf.Min(chamfer, rect.width * 0.5f, rect.height * 0.5f);
-        float inset = Mathf.Min(border, rect.width * 0.5f, rect.height * 0.5f);
+        // A border thinner than one screen pixel drops out on some edges, so never draw it thinner than that
+        float minBorder = canvas != null && canvas.scaleFactor > 0f ? 1f / canvas.scaleFactor : 1f;
+        float width = border > 0f ? Mathf.Max(border, minBorder) : 0f;
+        float inset = Mathf.Min(width, rect.width * 0.5f, rect.height * 0.5f);
 
         Vector2[] outer = Outline(rect, cut);
 
