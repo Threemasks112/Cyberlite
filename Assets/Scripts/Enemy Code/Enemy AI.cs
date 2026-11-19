@@ -8,6 +8,7 @@ public class EnemyAI : MonoBehaviour
     public Transform player;
     public LayerMask whatIsGround, whatIsPlayer;
     public Animator animator;
+    public GameObject Upgradeshard;
 
     public int health = 100;
     public int attackDamage = 10;
@@ -325,6 +326,11 @@ public class EnemyAI : MonoBehaviour
         if (GameMaster.Instance != null)
         {
             GameMaster.Instance.RegisterDeadEnemy();
+        }
+
+        if (Upgradeshard != null)
+        {
+            Instantiate(Upgradeshard, transform.position, Upgradeshard.transform.rotation);
         }
 
         Destroy(gameObject, _deathDestroyDelay);

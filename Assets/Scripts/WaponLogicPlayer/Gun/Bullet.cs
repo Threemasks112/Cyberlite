@@ -14,7 +14,8 @@ public class Bullet : MonoBehaviour
         if (rb != null)
         {
             rb.useGravity = false;
-            rb.linearVelocity = transform.forward * speed;
+            float speedMultiplier = StatsManager.Instance != null ? StatsManager.Instance.BulletSpeedMultiplier : 1f;
+            rb.linearVelocity = transform.forward * speed * speedMultiplier;
         }
 
         Destroy(gameObject, lifeTime);

@@ -18,7 +18,7 @@ public class GameMaster : MonoBehaviour
     [Header("Level Up logic and enemy tracker")]
     public static GameMaster Instance;
 
-    /// <summary>Fired when the last alive enemy dies (used by the map generator's Room).</summary>
+    
     public static event System.Action RoomCleared;
     public int enemyAlive = 0;
     public int enemiesKilled = 0;

@@ -36,9 +36,24 @@ public class StatsManager : MonoBehaviour
     public int BossArmor = 20; 
 
 
+    private float startingBulletForce;
+
+    // A critical hit deals normal damage plus this bonus, so a multiplier of 1 means double damage
+    public float CritDamageFactor => 1f + CriticalDamageMultiplyer;
+
+    // Bullets fly faster as Bullet Force rises above its starting value
+    public float BulletSpeedMultiplier => BulletForce / startingBulletForce;
+
     private void Awake()
     {
         Instance = this;
+        startingBulletForce = Mathf.Max(1f, BulletForce);
+    }
+
+    public int RollBulletDamage()
+    {
+        bool isCritical = Random.Range(0f, 100f) < CriticalChance;
+        return isCritical ? Mathf.RoundToInt(Damage * CritDamageFactor) : Damage;
     }
 
 
