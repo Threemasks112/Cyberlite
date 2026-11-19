@@ -72,7 +72,7 @@ public class GameMaster : MonoBehaviour
     {
         playerlevel++;
         currentXP = 0;
-        experienceForLevelUp += 5;
+        experienceForLevelUp += 3;
 
         Debug.Log("Level Up !!");
         Debug.Log("Current Level: " + playerlevel);

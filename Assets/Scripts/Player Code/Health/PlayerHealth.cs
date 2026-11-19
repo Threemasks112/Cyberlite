@@ -21,6 +21,18 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private Animator _animator;
     [SerializeField] private float _deathRestartDelay = 2.5f;
 
+    [Header("Health Regen")]
+    [Tooltip("Seconds without taking damage before health starts coming back")]
+    [SerializeField] private float _regenDelay = 10f;
+    [Tooltip("Health restored per second while regenerating")]
+    [SerializeField] private float _regenPerSecond = 5f;
+
+    private float _lastHitTime = -999f;
+    private float _regenProgress; // collects fractions of a health point between frames
+
+    /// <summary>True while health is currently coming back (the HUD uses this to colour the number).</summary>
+    public bool IsRegenerating { get; private set; }
+
     [Header("Death Sound")]
     [SerializeField] private AudioClip _deathSound;
     [SerializeField, Range(0f, 1f)] private float _deathVolume = 1f;
@@ -65,9 +77,30 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    // Uses scaled time, so health does not come back while the game is paused or the upgrade screen is open
+    private void Update()
+    {
+        IsRegenerating = false;
+        if (_isDead || currentHealth >= maxHealth || _regenPerSecond <= 0f) return;
+        if (Time.time - _lastHitTime < _regenDelay) return;
+
+        IsRegenerating = true;
+        _regenProgress += _regenPerSecond * Time.deltaTime;
+
+        int restored = Mathf.FloorToInt(_regenProgress);
+        if (restored <= 0) return;
+
+        _regenProgress -= restored;
+        currentHealth = Mathf.Min(maxHealth, currentHealth + restored);
+    }
+
     public void TakeDamage(int damage)
     {
         if (_isDead) return;
+
+        // Any hit restarts the wait before regen begins
+        _lastHitTime = Time.time;
+        _regenProgress = 0f;
 
         damage = ReduceByArmor(damage);
         currentHealth -= damage;

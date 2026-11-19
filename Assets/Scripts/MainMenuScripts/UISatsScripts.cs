@@ -6,7 +6,16 @@ public class UISatsScripts : MonoBehaviour
 {
     [Header("Health_Bar")]
     public Slider healthSlider;
-    public PlayerHealth playerHealth; 
+    public PlayerHealth playerHealth;
+    [Tooltip("Optional. Shows the health as a number, for example 75 / 100")]
+    public TextMeshProUGUI healthText;
+    [Tooltip("Colour of the health number while health is coming back")]
+    public Color regenColor = new Color(0.36f, 1f, 0.54f);
+    [Tooltip("How fast the bar slides to the new value. 0 = jumps instantly")]
+    public float healthBarSpeed = 60f;
+
+    private Color healthTextColor;
+    private bool healthTextColorSaved;
 
     [Header("Dash_Cooldown_Bar")]
     public Slider dashSlider;
@@ -50,8 +59,7 @@ public class UISatsScripts : MonoBehaviour
         }
         if (playerHealth != null)
         {
-            healthSlider.maxValue = playerHealth.maxHealth;
-            healthSlider.value = playerHealth.currentHealth;
+            UpdateHealth();
         }
 
         if (playerController == null)
@@ -82,5 +90,31 @@ public class UISatsScripts : MonoBehaviour
             : "Ammo: " + stats.MagazineSize + "/" + stats.MagazineSize;
         critChanceText.text = "Crit Chance: " + stats.CriticalChance + "%";
         critDamageText.text = "Crit Damage: x" + stats.CritDamageFactor.ToString("0.0");
+    }
+
+    private void UpdateHealth()
+    {
+        int current = Mathf.Max(0, playerHealth.currentHealth);
+
+        if (healthSlider != null)
+        {
+            healthSlider.maxValue = playerHealth.maxHealth;
+
+            // Slides smoothly, so damage and regen are easy to see. Unscaled, so it still settles while paused
+            healthSlider.value = healthBarSpeed > 0f
+                ? Mathf.MoveTowards(healthSlider.value, current, healthBarSpeed * Time.unscaledDeltaTime)
+                : current;
+        }
+
+        if (healthText == null) return;
+
+        if (!healthTextColorSaved)
+        {
+            healthTextColor = healthText.color;
+            healthTextColorSaved = true;
+        }
+
+        healthText.text = current + " / " + playerHealth.maxHealth;
+        healthText.color = playerHealth.IsRegenerating ? regenColor : healthTextColor;
     }
 }
