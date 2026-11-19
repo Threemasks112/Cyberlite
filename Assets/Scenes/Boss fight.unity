@@ -4606,6 +4606,7 @@ MonoBehaviour:
   button1Text: {fileID: 285573074}
   button2Text: {fileID: 1927701967}
   button3Text: {fileID: 1374316907}
+  cards: []
 --- !u!4 &329706939
 Transform:
   m_ObjectHideFlags: 0
@@ -19886,6 +19887,8 @@ MonoBehaviour:
   PauseMenuPanel: {fileID: 550723022}
   OptionsPanel: {fileID: 0}
   ShowStatsPanel: {fileID: 461768827}
+  SoundsPanelPause: {fileID: 0}
+  VideoPanelPause: {fileID: 0}
   MainMenuScene: Main Menu
 --- !u!114 &1532694506
 MonoBehaviour:
@@ -19901,8 +19904,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UISatsScripts
   healthSlider: {fileID: 2064506274}
   playerHealth: {fileID: 0}
+  healthText: {fileID: 0}
+  regenColor: {r: 0.36, g: 1, b: 0.54, a: 1}
+  healthBarSpeed: 60
   dashSlider: {fileID: 1582034474}
   playerController: {fileID: 0}
+  gunLogic: {fileID: 0}
   damageText: {fileID: 903277023}
   fireRateText: {fileID: 515440547}
   ammoText: {fileID: 1127637527}
@@ -29945,6 +29952,10 @@ PrefabInstance:
       propertyPath: player
       value: 
       objectReference: {fileID: 1339376694}
+    - target: {fileID: 1397496687801416366, guid: c49df434c0a435248abc1e82c28a70b1, type: 3}
+      propertyPath: _groundLayer.m_Bits
+      value: 128
+      objectReference: {fileID: 0}
     - target: {fileID: 1397496687801416366, guid: c49df434c0a435248abc1e82c28a70b1, type: 3}
       propertyPath: _bossSandyScreenTint
       value: 

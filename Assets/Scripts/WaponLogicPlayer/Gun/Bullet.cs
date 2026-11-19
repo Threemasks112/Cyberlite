@@ -14,8 +14,7 @@ public class Bullet : MonoBehaviour
         if (rb != null)
         {
             rb.useGravity = false;
-            float speedMultiplier = StatsManager.Instance != null ? StatsManager.Instance.BulletSpeedMultiplier : 1f;
-            rb.linearVelocity = transform.forward * speed * speedMultiplier;
+            rb.linearVelocity = transform.forward * speed;
         }
 
         Destroy(gameObject, lifeTime);
@@ -23,16 +22,22 @@ public class Bullet : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
+        // Ignore the player and gun colliders on spawn
+        if (collision.gameObject.CompareTag("Player") || collision.transform.root.CompareTag("Player"))
+            return;
+
+        int finalDamage = StatsManager.Instance != null ? StatsManager.Instance.Damage : damage;
+
         EnemyAI enemy = collision.gameObject.GetComponentInParent<EnemyAI>();
         if (enemy != null)
         {
-            enemy.TakeDamage(damage);
+            enemy.TakeDamage(finalDamage);
         }
 
         BossAI boss = collision.gameObject.GetComponentInParent<BossAI>();
         if (boss != null)
         {
-            boss.TakeDamage(damage);
+            boss.TakeDamage(finalDamage);
         }
 
         Destroy(gameObject);

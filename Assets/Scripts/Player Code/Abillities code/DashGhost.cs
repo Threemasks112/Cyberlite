@@ -5,55 +5,59 @@ using UnityEngine;
 public class DashGhost : MonoBehaviour
 {
     [Header("Ghost Settings")]
-    [SerializeField] private int _ghostCount = 5; // <--- Adjust total ghosts spawned here!
-    [SerializeField] private float _ghostLifetime = 0.35f; // How long each ghost stays visible
-    [SerializeField] private Material _ghostMaterial; // Transparent / glowing neon material
+    [SerializeField] private int _ghostCount = 5;
+    [SerializeField] private float _ghostLifetime = 0.35f;
+    [SerializeField] private Material _ghostMaterial;
 
     private SkinnedMeshRenderer[] _skinnedRenderers;
-    private readonly List<GameObject> _liveGhosts = new List<GameObject>();
+    private readonly List<GameObject> _activeGhosts = new List<GameObject>();
 
     public void SpawnGhosts(GameObject characterModel, float dashDuration)
     {
         StartCoroutine(GhostRoutine(characterModel, dashDuration));
     }
 
-    // Removes every ghost straight away and stops any still waiting to spawn (used when changing rooms)
+    // Stops ghost spawning and destroys any active afterimages during room transitions
     public void ClearGhosts()
     {
         StopAllCoroutines();
 
-        foreach (GameObject ghost in _liveGhosts)
+        for (int i = _activeGhosts.Count - 1; i >= 0; i--)
         {
-            if (ghost != null) Destroy(ghost);
+            if (_activeGhosts[i] != null)
+            {
+                Destroy(_activeGhosts[i]);
+            }
         }
-        _liveGhosts.Clear();
+        _activeGhosts.Clear();
     }
 
     private IEnumerator GhostRoutine(GameObject characterModel, float dashDuration)
     {
         _skinnedRenderers = characterModel.GetComponentsInChildren<SkinnedMeshRenderer>();
-
-        // Calculate time gap between each ghost based on desired count
         float spawnInterval = dashDuration / Mathf.Max(1, _ghostCount);
 
         for (int i = 0; i < _ghostCount; i++)
         {
+            if (characterModel == null) yield break;
+
             GameObject ghostObj = new GameObject("DashGhostSnapshot");
-            ghostObj.transform.position = characterModel.transform.position;
-            ghostObj.transform.rotation = characterModel.transform.rotation;
-            ghostObj.transform.localScale = characterModel.transform.lossyScale;
+            ghostObj.transform.position = Vector3.zero;
+            ghostObj.transform.rotation = Quaternion.identity;
+            ghostObj.transform.localScale = Vector3.one;
 
             foreach (var smr in _skinnedRenderers)
             {
-                if (!smr.enabled) continue;
+                if (smr == null || !smr.enabled) continue;
 
                 Mesh mesh = new Mesh();
-                smr.BakeMesh(mesh);
+                smr.BakeMesh(mesh, true);
 
                 GameObject subGhost = new GameObject("SubGhost");
                 subGhost.transform.SetParent(ghostObj.transform, false);
                 subGhost.transform.position = smr.transform.position;
                 subGhost.transform.rotation = smr.transform.rotation;
+                subGhost.transform.localScale = Vector3.one;
 
                 MeshFilter filter = subGhost.AddComponent<MeshFilter>();
                 filter.mesh = mesh;
@@ -62,13 +66,19 @@ public class DashGhost : MonoBehaviour
                 mr.material = _ghostMaterial != null ? _ghostMaterial : smr.sharedMaterial;
             }
 
-            // Destroy snapshot after its lifetime ends
-            _liveGhosts.RemoveAll(g => g == null);
-            _liveGhosts.Add(ghostObj);
-            Destroy(ghostObj, _ghostLifetime);
-
-            // Wait in unscaled real-time so it works smoothly during Sandevistan slow motion
+            _activeGhosts.Add(ghostObj);
+            StartCoroutine(DestroyGhostAfterDelay(ghostObj, _ghostLifetime));
             yield return new WaitForSecondsRealtime(spawnInterval);
+        }
+    }
+
+    private IEnumerator DestroyGhostAfterDelay(GameObject ghostObj, float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        _activeGhosts.Remove(ghostObj);
+        if (ghostObj != null)
+        {
+            Destroy(ghostObj);
         }
     }
 }

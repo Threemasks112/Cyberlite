@@ -46,6 +46,7 @@ public class PlayerController : MonoBehaviour
     private float _dashCDTimer = 0f;
 
     private bool _isAiming = false;
+    private bool _isInputLocked = false;
     private Coroutine _overlayFadeCoroutine;
     private Coroutine _timeRecoveryCoroutine;
     private readonly List<Renderer> _gunRenderers = new List<Renderer>();
@@ -56,7 +57,7 @@ public class PlayerController : MonoBehaviour
 
     public bool IsAiming
     {
-        get { return enabled && _isAiming; }
+        get { return enabled && !_isInputLocked && _isAiming; }
     }
 
     public float DashCooldownTimer
@@ -84,11 +85,38 @@ public class PlayerController : MonoBehaviour
         get { return _dashDuration; }
     }
 
+    // Room transition lock used by MapGenerator
+    public void SetInputLocked(bool locked)
+    {
+        _isInputLocked = locked;
+
+        if (locked)
+        {
+            _Input = Vector3.zero;
+            _skewedInput = Vector3.zero;
+            _isAiming = false;
+
+            if (_animator != null)
+            {
+                _animator.SetBool("isRunning", false);
+                _animator.SetBool("isAiming", false);
+            }
+
+            for (int i = 0; i < _gunRenderers.Count; i++)
+            {
+                if (_gunRenderers[i] != null)
+                {
+                    _gunRenderers[i].enabled = false;
+                }
+            }
+        }
+    }
+
     // Upgrade hooks used by UpgradeManager
     public void AddMoveSpeed(float amount)
     {
         _speed += amount;
-        _aimSpeed += amount * 0.5f; // aiming also gets faster (matches the card text)
+        _aimSpeed += amount * 0.5f;
     }
 
     public void AddDashSpeed(float amount)
@@ -106,46 +134,30 @@ public class PlayerController : MonoBehaviour
         _dashCooldown = Mathf.Max(0.1f, _dashCooldown - amount);
     }
 
-    // While locked the player stands still and ignores input, but the script keeps running so animations,
-    // slow motion and the green tint can finish on their own. Used by the room loading screen.
-    private bool _inputLocked = false;
-
-    public void SetInputLocked(bool locked)
-    {
-        _inputLocked = locked;
-        if (!locked) return;
-
-        if (_isDashing) EndSandevistanDash(); // stops the dash carrying the player through the door
-
-        _isAiming = false;
-        _Input = Vector3.zero;
-        _skewedInput = Vector3.zero;
-
-        if (_animator != null)
-        {
-            _animator.SetBool("isAiming", false);
-            _animator.SetBool("isRunning", false);
-        }
-
-        for (int i = 0; i < _gunRenderers.Count; i++)
-        {
-            if (_gunRenderers[i] != null) _gunRenderers[i].enabled = false;
-        }
-    }
-
     public void SetBossSandevistanDebuff(bool active, float speedMultiplier = 0.5f)
     {
         _isSandevistanSuppressed = active;
-        _externalSpeedMultiplier = active ? speedMultiplier : 1f;
+        _externalSpeedMultiplier = active ? Mathf.Clamp(speedMultiplier, 0.1f, 1f) : 1f;
+
+        if (_animator != null)
+        {
+            _animator.speed = active ? Mathf.Lerp(0.55f, 1f, _externalSpeedMultiplier) : 1f;
+        }
     }
 
     public void OnPlayerDeath()
     {
         _isAiming = false;
         _isDashing = false;
+        _isInputLocked = true;
         _isSandevistanSuppressed = false;
         _externalSpeedMultiplier = 1f;
         StopAllCoroutines();
+
+        if (_animator != null)
+        {
+            _animator.speed = 1f;
+        }
 
         if (_greenTintOverlay != null)
         {
@@ -220,7 +232,20 @@ public class PlayerController : MonoBehaviour
 
     void GatherInput()
     {
-        if (_isDashing || _inputLocked) return;
+        if (_isDashing) return;
+
+        if (_isInputLocked)
+        {
+            _isAiming = false;
+            _Input = Vector3.zero;
+            _skewedInput = Vector3.zero;
+            if (_animator != null)
+            {
+                _animator.SetBool("isAiming", false);
+                _animator.SetBool("isRunning", false);
+            }
+            return;
+        }
 
         _isAiming = Input.GetMouseButton(1);
         if (_animator != null) _animator.SetBool("isAiming", _isAiming);
@@ -418,7 +443,7 @@ public class PlayerController : MonoBehaviour
 
     void Look()
     {
-        if (_isDashing) return;
+        if (_isDashing || _isInputLocked) return;
 
         if (_isAiming)
         {
@@ -457,7 +482,8 @@ public class PlayerController : MonoBehaviour
         else if (_skewedInput != Vector3.zero)
         {
             var rot = Quaternion.LookRotation(_skewedInput, Vector3.up);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, rot, _turnSpeed * Time.unscaledDeltaTime);
+            float effectiveTurnSpeed = _turnSpeed * _externalSpeedMultiplier;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, rot, effectiveTurnSpeed * Time.unscaledDeltaTime);
         }
     }
 
