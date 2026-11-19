@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class GunLogic : MonoBehaviour
 {
@@ -20,6 +21,26 @@ public class GunLogic : MonoBehaviour
         : 1f;
 
     public PlayerController playerController;
+
+    [Header("Sound Effects")]
+    public AudioClip shootSound;
+    public AudioClip reloadSound;
+    [Tooltip("Drag the SFX group from MasterMixer here so the Sound Effects slider controls these sounds.")]
+    public AudioMixerGroup sfxGroup;
+    [Range(0f, 1f)] public float shootVolume = 0.8f;
+    [Range(0f, 1f)] public float reloadVolume = 1f;
+    [Tooltip("Small random pitch change per shot so rapid fire doesn't sound repetitive.")]
+    [Range(0f, 0.3f)] public float shootPitchVariation = 0.08f;
+
+    private AudioSource audioSource;
+
+    void Awake()
+    {
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+        if (sfxGroup != null) audioSource.outputAudioMixerGroup = sfxGroup;
+    }
 
     void Start()
     {
@@ -73,6 +94,12 @@ public class GunLogic : MonoBehaviour
     {
         isReloading = true;
         reloadFinishTime = Time.time + GetReloadTime();
+
+        if (reloadSound != null)
+        {
+            audioSource.pitch = 1f;
+            audioSource.PlayOneShot(reloadSound, reloadVolume);
+        }
     }
 
     void SyncMagazineSize()
@@ -111,5 +138,11 @@ public class GunLogic : MonoBehaviour
 
         Quaternion flatRotation = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
         Instantiate(bulletPrefab, muzzlePoint.position, flatRotation);
+
+        if (shootSound != null)
+        {
+            audioSource.pitch = 1f + Random.Range(-shootPitchVariation, shootPitchVariation);
+            audioSource.PlayOneShot(shootSound, shootVolume);
+        }
     }
 }

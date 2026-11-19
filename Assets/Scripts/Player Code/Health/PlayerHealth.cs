@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
@@ -19,6 +20,12 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private float _hitFlashDuration = 0.12f;
     [SerializeField] private Animator _animator;
     [SerializeField] private float _deathRestartDelay = 2.5f;
+
+    [Header("Death Sound")]
+    [SerializeField] private AudioClip _deathSound;
+    [SerializeField, Range(0f, 1f)] private float _deathVolume = 1f;
+    [Tooltip("Drag the SFX group from MasterMixer here so the Sound Effects slider controls this sound.")]
+    [SerializeField] private AudioMixerGroup _sfxGroup;
 
     private bool _isDead = false;
     private Coroutine _screenFlashCoroutine;
@@ -141,6 +148,8 @@ public class PlayerHealth : MonoBehaviour
         PlayerIsDead = true;
         Debug.Log("Game Over - Player died!");
 
+        PlayDeathSound();
+
         Time.timeScale = 1f;
         Time.fixedDeltaTime = 0.02f;
 
@@ -166,6 +175,18 @@ public class PlayerHealth : MonoBehaviour
         }
 
         StartCoroutine(ShowDeathScreenAfterDelay());
+    }
+
+    // Uses its own AudioSource, so it never cuts off or changes the settings of other sounds on the player
+    private void PlayDeathSound()
+    {
+        if (_deathSound == null) return;
+
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        source.outputAudioMixerGroup = _sfxGroup;
+        source.PlayOneShot(_deathSound, _deathVolume);
     }
 
     // Scenes without a death screen restart on their own, like they always have
