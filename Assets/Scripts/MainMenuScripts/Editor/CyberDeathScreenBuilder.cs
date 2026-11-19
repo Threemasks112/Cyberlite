@@ -68,11 +68,11 @@ public static class CyberDeathScreenBuilder
 
         // Panel fades in as a whole (see DeathScreen), the content slides in on top
         if (panel.GetComponent<CanvasGroup>() == null) panel.gameObject.AddComponent<CanvasGroup>();
-        BuildScrim(panel);
+        BuildScrim(panel, CyberMenuBuilder.Magenta);
 
         Transform content = BuildContent(panel, title, restart.transform.parent);
 
-        BuildAlertBars(content);
+        BuildAlertBars(content, CyberMenuBuilder.Magenta, "ERR 0x00DEAD  //  LINK TERMINATED");
         BuildHeader(content, title);
         BuildVitals(content);
 
@@ -85,7 +85,7 @@ public static class CyberDeathScreenBuilder
         TMP_Text hint = CyberMenuBuilder.NewText("CY_Hint", content, "ARROW KEYS TO SELECT  //  ENTER TO CONFIRM", CyberMenuBuilder.regular, 16f, CyberMenuBuilder.TextMuted, TextAlignmentOptions.MidlineLeft);
         CyberMenuBuilder.AnchorTopLeft(hint.rectTransform, Left, 960f, 700f, 30f);
 
-        BuildReport(content);
+        BuildReport(content, CyberMenuBuilder.Magenta, false);
         BuildOverlay(panel);
 
         content.GetComponent<CyberMenuPanel>().Configure(restart);
@@ -112,7 +112,7 @@ public static class CyberDeathScreenBuilder
 
     // ---------- Layout ----------
 
-    private static void BuildScrim(Transform panel)
+    internal static void BuildScrim(Transform panel, Color tint)
     {
         RectTransform scrim = CyberMenuBuilder.NewRect("CY_Scrim", panel);
         CyberMenuBuilder.Stretch(scrim);
@@ -120,11 +120,11 @@ public static class CyberDeathScreenBuilder
         Color dark = CyberMenuBuilder.WithAlpha(CyberMenuBuilder.Background, 0.94f);
         scrim.gameObject.AddComponent<CyberFrame>().Configure(0f, 0f, dark, dark);
 
-        // A faint red wash, so this screen reads as danger at a glance
+        // A faint colour wash, so the screen's mood reads at a glance
         RectTransform wash = CyberMenuBuilder.NewRect("CY_RedWash", scrim);
         CyberMenuBuilder.Stretch(wash);
-        Color red = CyberMenuBuilder.WithAlpha(CyberMenuBuilder.Magenta, 0.06f);
-        wash.gameObject.AddComponent<CyberFrame>().Configure(0f, 0f, red, red);
+        Color washColor = CyberMenuBuilder.WithAlpha(tint, 0.06f);
+        wash.gameObject.AddComponent<CyberFrame>().Configure(0f, 0f, washColor, washColor);
     }
 
     // The title and buttons move into a container laid out in 1080-high units. It is not named CY_, so it survives a rebuild.
@@ -154,14 +154,14 @@ public static class CyberDeathScreenBuilder
         return content;
     }
 
-    private static void BuildAlertBars(Transform content)
+    internal static void BuildAlertBars(Transform content, Color accent, string statusText)
     {
-        Color bar = CyberMenuBuilder.WithAlpha(CyberMenuBuilder.Magenta, 0.85f);
+        Color bar = CyberMenuBuilder.WithAlpha(accent, 0.85f);
         EdgeBar("CY_TopBar", content, 1f, bar);
         EdgeBar("CY_BottomBar", content, 0f, bar);
 
-        TMP_Text code = CyberMenuBuilder.NewText("CY_ErrorCode", content, "ERR 0x00DEAD  //  LINK TERMINATED", CyberMenuBuilder.regular, 15f,
-            CyberMenuBuilder.WithAlpha(CyberMenuBuilder.Magenta, 0.85f), TextAlignmentOptions.MidlineRight);
+        TMP_Text code = CyberMenuBuilder.NewText("CY_ErrorCode", content, statusText, CyberMenuBuilder.regular, 15f,
+            CyberMenuBuilder.WithAlpha(accent, 0.85f), TextAlignmentOptions.MidlineRight);
         code.characterSpacing = 6f;
         RectTransform rect = code.rectTransform;
         rect.anchorMin = new Vector2(1f, 1f);
@@ -230,7 +230,7 @@ public static class CyberDeathScreenBuilder
         flatline.Configure(bpm);
     }
 
-    private static void BuildReport(Transform content)
+    internal static CyberRunReport BuildReport(Transform content, Color accent, bool includeCurrentRoom)
     {
         // Stretches with the screen width like the pause menu's run status, but keeps a fixed height below the title
         RectTransform frame = CyberMenuBuilder.NewRect("CY_RunReport", content);
@@ -241,9 +241,9 @@ public static class CyberDeathScreenBuilder
         frame.anchoredPosition = new Vector2(0f, -ReportTop);
         frame.gameObject.AddComponent<CyberFrame>().Configure(30f, 1.5f,
             CyberMenuBuilder.WithAlpha(CyberMenuBuilder.Surface, 0.92f),
-            CyberMenuBuilder.WithAlpha(CyberMenuBuilder.Magenta, 0.5f));
+            CyberMenuBuilder.WithAlpha(accent, 0.5f));
 
-        TMP_Text heading = CyberMenuBuilder.NewText("CY_Heading", frame, "RUN REPORT", CyberMenuBuilder.bold, 18f, CyberMenuBuilder.Magenta, TextAlignmentOptions.MidlineLeft);
+        TMP_Text heading = CyberMenuBuilder.NewText("CY_Heading", frame, "RUN REPORT", CyberMenuBuilder.bold, 18f, accent, TextAlignmentOptions.MidlineLeft);
         heading.characterSpacing = 12f;
         CyberMenuBuilder.AnchorTopLeft(heading.rectTransform, ReportSide, 22f, 400f, 32f);
 
@@ -260,7 +260,9 @@ public static class CyberDeathScreenBuilder
         seedRect.offsetMin = new Vector2(ReportSide, 22f);
         seedRect.offsetMax = new Vector2(-ReportSide, 50f);
 
-        frame.gameObject.AddComponent<CyberRunReport>().Configure(rooms, kills, level, time, seed);
+        CyberRunReport report = frame.gameObject.AddComponent<CyberRunReport>();
+        report.Configure(rooms, kills, level, time, seed, includeCurrentRoom);
+        return report;
     }
 
     private static TMP_Text AddReportRow(Transform frame, string label, float y, bool divider)
@@ -293,7 +295,7 @@ public static class CyberDeathScreenBuilder
         return value;
     }
 
-    private static void BuildOverlay(Transform panel)
+    internal static void BuildOverlay(Transform panel)
     {
         RectTransform root = CyberMenuBuilder.NewRect("CY_OverlayRoot", panel);
         CyberMenuBuilder.Stretch(root);

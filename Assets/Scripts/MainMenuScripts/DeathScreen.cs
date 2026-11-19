@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // Goes on UICanvas next to PauseMenu. PlayerHealth opens the panel, and its three buttons call the public methods below.
 public class DeathScreen : MonoBehaviour
 {
-    public string MainMenuScene = "Main Menu";
+    public string MainMenuScene = "NEW_MainMenu";
 
     [Tooltip("The panel to show when the player dies. Only this object gets hidden and shown")]
     [SerializeField] private GameObject deathPanel;

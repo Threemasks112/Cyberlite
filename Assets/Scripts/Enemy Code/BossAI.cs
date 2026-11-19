@@ -6,6 +6,9 @@ using UnityEngine.UI;
 [RequireComponent(typeof(NavMeshAgent))]
 public class BossAI : MonoBehaviour
 {
+    // The victory screen listens for this
+    public static event System.Action BossDefeated;
+
     public enum BossState { Idle, Chasing, Attacking, Charging, Leaping, Sandevistan, Dead }
 
     [Header("References")]
@@ -666,6 +669,10 @@ public class BossAI : MonoBehaviour
             SetMoveAnim(0f);
             animator.SetTrigger("Die");
         }
+
+        // Counts the kill and clears the boss room, like a normal enemy
+        if (GameMaster.Instance != null) GameMaster.Instance.RegisterDeadEnemy();
+        BossDefeated?.Invoke();
 
         Destroy(gameObject, 4.0f);
     }

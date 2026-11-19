@@ -10,8 +10,12 @@ public class CyberRunReport : MonoBehaviour
     [SerializeField] private TMP_Text timeValue;
     [SerializeField] private TMP_Text seedText;
 
-    public void Configure(TMP_Text rooms, TMP_Text kills, TMP_Text level, TMP_Text time, TMP_Text seed)
+    [Tooltip("Tick on the victory screen: the room the player is standing in (the boss room) was cleared too")]
+    [SerializeField] private bool countCurrentRoom;
+
+    public void Configure(TMP_Text rooms, TMP_Text kills, TMP_Text level, TMP_Text time, TMP_Text seed, bool includeCurrentRoom = false)
     {
+        countCurrentRoom = includeCurrentRoom;
         roomsValue = rooms;
         killsValue = kills;
         levelValue = level;
@@ -25,7 +29,8 @@ public class CyberRunReport : MonoBehaviour
         MapGenerator map = MapGenerator.Instance;
 
         // Going through a door means the room before it was cleared, so the depth is the number of cleared rooms
-        Set(roomsValue, map != null ? map.Depth.ToString("00") : "--");
+        int cleared = map != null ? map.Depth + (countCurrentRoom ? 1 : 0) : 0;
+        Set(roomsValue, map != null ? cleared.ToString("00") : "--");
         Set(killsValue, gameMaster != null ? gameMaster.enemiesKilled.ToString("00") : "--");
         Set(levelValue, gameMaster != null ? gameMaster.playerlevel.ToString("00") : "--");
 
