@@ -38,6 +38,9 @@ public class MapGenerator : MonoBehaviour
     public event Action RunCompleted;
 
     public int Depth { get; private set; }
+    public int RoomsBeforeBoss => roomsBeforeBoss;
+    /// <summary>True for the depth the boss room is loaded at.</summary>
+    public bool IsBossDepth(int depth) => depth > roomsBeforeBoss;
     public int Seed => seed;
     public Room CurrentRoom { get; private set; }
 
