@@ -1082,7 +1082,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: '<size=17><color=#22E6FF>3D ASSETS & DIRECTOR</color></size>
 
-    Joakim'
+    Joakim
+    Gratland'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd529283da4184f45ba800564124a132, type: 2}
   m_sharedMaterial: {fileID: -7612339296152243895, guid: dd529283da4184f45ba800564124a132, type: 2}
@@ -4188,7 +4189,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: '<size=17><color=#22E6FF>LEAD DEVELOPER</color></size>
 
-    Fillip'
+    Filip Lewandowski'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd529283da4184f45ba800564124a132, type: 2}
   m_sharedMaterial: {fileID: -7612339296152243895, guid: dd529283da4184f45ba800564124a132, type: 2}
@@ -11210,7 +11211,7 @@ MonoBehaviour:
   m_text: '<size=17><color=#22E6FF>PROGRAMMING & SYSTEMS</color></size>
 
     Jon
-    G'
+    G. Magnussen'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd529283da4184f45ba800564124a132, type: 2}
   m_sharedMaterial: {fileID: -7612339296152243895, guid: dd529283da4184f45ba800564124a132, type: 2}
@@ -13863,10 +13864,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<size=17><color=#22E6FF>SPECIAL THANKS // MUSIC COMPOSER</color></size>
-
-    Hans
-    Jonas '
+  m_text: "<size=17><color=#22E6FF>SPECIAL THANKS // MUSIC COMPOSER</color></size>\nHans
+    Jonas T\xF8fte"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd529283da4184f45ba800564124a132, type: 2}
   m_sharedMaterial: {fileID: -7612339296152243895, guid: dd529283da4184f45ba800564124a132, type: 2}
