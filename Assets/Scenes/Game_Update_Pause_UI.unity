@@ -9435,7 +9435,7 @@ MonoBehaviour:
   m_FillRect: {fileID: 123004047}
   m_HandleRect: {fileID: 39742832}
   m_Direction: 0
-  m_MinValue: 0.005
+  m_MinValue: 0.001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 1
@@ -94836,7 +94836,7 @@ MonoBehaviour:
   m_FillRect: {fileID: 805225657}
   m_HandleRect: {fileID: 1493170578}
   m_Direction: 0
-  m_MinValue: 0.005
+  m_MinValue: 0.001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 1
@@ -112104,6 +112104,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomLoadingScreen
   font: {fileID: 11400000, guid: a1fcba08efbab6e43bd0fc57dc7e523d, type: 2}
+  barColor: {r: 1, g: 1, b: 1, a: 1}
+  barBackColor: {r: 1, g: 1, b: 1, a: 0.15}
+  barSize: {x: 600, y: 12}
   runLength: 1.6
 --- !u!1 &1799833748
 GameObject:
@@ -123039,7 +123042,7 @@ MonoBehaviour:
   m_FillRect: {fileID: 86340563}
   m_HandleRect: {fileID: 1874131311}
   m_Direction: 0
-  m_MinValue: 0.005
+  m_MinValue: 0.001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 1
