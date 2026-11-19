@@ -31,7 +31,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: -291.49, y: 0.03, z: 618.4}
-  m_LocalScale: {x: 1.4243, y: 1.4243, z: 1.4243}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 367233710052039902}
@@ -76,11 +76,11 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.85
-  m_Speed: 4
+  m_Speed: 6
   m_Acceleration: 16
   avoidancePriority: 50
   m_AngularSpeed: 360
-  m_StoppingDistance: 2.6
+  m_StoppingDistance: 0
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
@@ -103,43 +103,48 @@ MonoBehaviour:
   agent: {fileID: 7396070077245809915}
   player: {fileID: 0}
   animator: {fileID: 4627869678827088860}
-  _groundLayer:
-    serializedVersion: 2
-    m_Bits: 129
   maxHealth: 1200
-  currentHealth: 0
+  currentHealth: 1200
   phase2HealthPercent: 0.5
-  walkSpeed: 4
-  chargeSpeed: 12
+  walkSpeed: 6
+  chargeSpeed: 20
   closeRange: 3.8
   chargeMinRange: 4.5
   chargeMaxRange: 11.5
   jumpMinRange: 9
+  specialRecoveryCooldown: 5
   meleeDamage: 20
-  meleeRadius: 3.6
-  meleeKnockbackForce: 10
+  meleeRadius: 2.6
+  meleeKnockback: 10
   meleeCooldown: 1.6
-  chargeDamage: 25
-  chargeTelegraphTime: 1
-  chargeDuration: 1
+  chargeDamage: 30
+  chargeTelegraphTime: 0.6
+  chargeDuration: 0.8
   chargeHitRadius: 2
-  chargeKnockbackDistance: 7.5
-  chargeCooldown: 6
+  chargeKnockback: 7.5
+  chargeCooldown: 10
+  chargeTimeScale: 0.35
+  chargeTimeRecoveryDuration: 0.25
   slamDamage: 30
-  slamAoERadius: 5
+  slamRadius: 5
   jumpDuration: 0.95
-  jumpArcHeight: 5.5
-  jumpCooldown: 8
-  sandyStalkDuration: 2.2
-  sandyDodgeWindow: 1.6
-  sandyPlayerSlowMultiplier: 0.5
+  jumpClipLength: 2
+  jumpArcHeight: 5
+  jumpCooldown: 10
+  postLandTurnDuration: 0.6
+  sandyStalkDuration: 2.5
+  sandyDodgeWindow: 0.5
+  sandySlowMultiplier: 0.2
   sandyFinisherDamage: 35
   sandyFinisherRadius: 5.2
-  sandyCooldown: 14
+  sandyCooldown: 10
   _bossSandyScreenTint: {fileID: 0}
   _sandyTintMaxAlpha: 0.35
   _sandyTintFadeOut: 0.35
   _sandyBodyGlowColor: {r: 2.5, g: 0.08, b: 0.25, a: 1}
+  _groundLayer:
+    serializedVersion: 2
+    m_Bits: 128
   _hitFlashColor: {r: 3, g: 0.15, b: 0.15, a: 1}
   _telegraphColor: {r: 4, g: 0.25, b: 0.05, a: 1}
   _telegraphRingMaterial: {fileID: 0}
@@ -179,8 +184,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f10ed995546f59e459c7779240617d87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DashGhost
-  _ghostCount: 8
-  _ghostLifetime: 0.4
+  _ghostCount: 20
+  _ghostLifetime: 0.3
   _ghostMaterial: {fileID: 2100000, guid: 83670942fe965e74ebea31fd4863f6d0, type: 2}
 --- !u!1 &95975185786703157
 GameObject:

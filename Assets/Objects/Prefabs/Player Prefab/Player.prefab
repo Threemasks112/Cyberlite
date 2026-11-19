@@ -806,11 +806,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4027bd571f338954f979f6543dca2b3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  _controller: {fileID: 0}
+  _controller: {fileID: 2143608142346505169}
   _speed: 8
   _turnSpeed: 900
   _gravity: -25
-  _dashSpeed: 20
+  _dashSpeed: 15
   _dashDuration: 0.4
   _dashCooldown: 3
   _sandevistanTimeScale: 0.4
@@ -844,7 +844,7 @@ MonoBehaviour:
   _damageFlashOverlay: {fileID: 0}
   _screenFlashDuration: 0.35
   _maxFlashAlpha: 0.35
-  _hitFlashColor: {r: 3, g: 0.15, b: 0.15, a: 1}
+  _hitFlashColor: {r: 0.33127156, g: 0, b: 0, a: 1}
   _hitFlashDuration: 0.12
   _animator: {fileID: 1015864142576702694}
   _deathRestartDelay: 4

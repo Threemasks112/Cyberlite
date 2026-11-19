@@ -4,9 +4,9 @@ using UnityEngine;
 public class DashGhost : MonoBehaviour
 {
     [Header("Ghost Settings")]
-    [SerializeField] private int _ghostCount = 5; // <--- Adjust total ghosts spawned here!
-    [SerializeField] private float _ghostLifetime = 0.35f; // How long each ghost stays visible
-    [SerializeField] private Material _ghostMaterial; // Transparent / glowing neon material
+    [SerializeField] private int _ghostCount = 5;
+    [SerializeField] private float _ghostLifetime = 0.35f;
+    [SerializeField] private Material _ghostMaterial;
 
     private SkinnedMeshRenderer[] _skinnedRenderers;
 
@@ -18,28 +18,30 @@ public class DashGhost : MonoBehaviour
     private IEnumerator GhostRoutine(GameObject characterModel, float dashDuration)
     {
         _skinnedRenderers = characterModel.GetComponentsInChildren<SkinnedMeshRenderer>();
-
-        // Calculate time gap between each ghost based on desired count
         float spawnInterval = dashDuration / Mathf.Max(1, _ghostCount);
 
         for (int i = 0; i < _ghostCount; i++)
         {
+            if (characterModel == null) yield break;
+
             GameObject ghostObj = new GameObject("DashGhostSnapshot");
-            ghostObj.transform.position = characterModel.transform.position;
-            ghostObj.transform.rotation = characterModel.transform.rotation;
-            ghostObj.transform.localScale = characterModel.transform.lossyScale;
+            ghostObj.transform.position = Vector3.zero;
+            ghostObj.transform.rotation = Quaternion.identity;
+            ghostObj.transform.localScale = Vector3.one; // Prevent double-scaling!
 
             foreach (var smr in _skinnedRenderers)
             {
-                if (!smr.enabled) continue;
+                if (smr == null || !smr.enabled) continue;
 
                 Mesh mesh = new Mesh();
-                smr.BakeMesh(mesh);
+                // BakeMesh(mesh, true) bakes the exact current world scale of the SkinnedMeshRenderer
+                smr.BakeMesh(mesh, true);
 
                 GameObject subGhost = new GameObject("SubGhost");
                 subGhost.transform.SetParent(ghostObj.transform, false);
                 subGhost.transform.position = smr.transform.position;
                 subGhost.transform.rotation = smr.transform.rotation;
+                subGhost.transform.localScale = Vector3.one;
 
                 MeshFilter filter = subGhost.AddComponent<MeshFilter>();
                 filter.mesh = mesh;
@@ -48,10 +50,7 @@ public class DashGhost : MonoBehaviour
                 mr.material = _ghostMaterial != null ? _ghostMaterial : smr.sharedMaterial;
             }
 
-            // Destroy snapshot after its lifetime ends
             Destroy(ghostObj, _ghostLifetime);
-
-            // Wait in unscaled real-time so it works smoothly during Sandevistan slow motion
             yield return new WaitForSecondsRealtime(spawnInterval);
         }
     }

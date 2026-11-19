@@ -88,7 +88,7 @@ public class PlayerController : MonoBehaviour
     public void AddMoveSpeed(float amount)
     {
         _speed += amount;
-        _aimSpeed += amount * 0.5f; // aiming also gets faster (matches the card text)
+        _aimSpeed += amount * 0.5f;
     }
 
     public void AddDashSpeed(float amount)
@@ -109,7 +109,12 @@ public class PlayerController : MonoBehaviour
     public void SetBossSandevistanDebuff(bool active, float speedMultiplier = 0.5f)
     {
         _isSandevistanSuppressed = active;
-        _externalSpeedMultiplier = active ? speedMultiplier : 1f;
+        _externalSpeedMultiplier = active ? Mathf.Clamp(speedMultiplier, 0.1f, 1f) : 1f;
+
+        if (_animator != null)
+        {
+            _animator.speed = active ? Mathf.Lerp(0.55f, 1f, _externalSpeedMultiplier) : 1f;
+        }
     }
 
     public void OnPlayerDeath()
@@ -119,6 +124,11 @@ public class PlayerController : MonoBehaviour
         _isSandevistanSuppressed = false;
         _externalSpeedMultiplier = 1f;
         StopAllCoroutines();
+
+        if (_animator != null)
+        {
+            _animator.speed = 1f;
+        }
 
         if (_greenTintOverlay != null)
         {
@@ -430,7 +440,8 @@ public class PlayerController : MonoBehaviour
         else if (_skewedInput != Vector3.zero)
         {
             var rot = Quaternion.LookRotation(_skewedInput, Vector3.up);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, rot, _turnSpeed * Time.unscaledDeltaTime);
+            float effectiveTurnSpeed = _turnSpeed * _externalSpeedMultiplier;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, rot, effectiveTurnSpeed * Time.unscaledDeltaTime);
         }
     }
 
