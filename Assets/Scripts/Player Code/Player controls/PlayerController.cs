@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
-    [SerializeField] private Rigidbody _rb;
+    [SerializeField] private CharacterController _controller;
     [SerializeField] private float _speed = 5f;
     [SerializeField] private float _turnSpeed = 720f;
+    [SerializeField] private float _gravity = -25f;
 
     [Header("Dash Settings")]
     [SerializeField] private float _dashSpeed = 25f;
@@ -17,8 +19,8 @@ public class PlayerController : MonoBehaviour
     [Header("Sandevistan (Slow Motion & FX)")]
     [SerializeField] private float _sandevistanTimeScale = 0.25f;
     [SerializeField] private GameObject _greenTintOverlay;
-    [SerializeField] private float _tintFadeOutDuration = 0.4f; // Lingering green fade time
-    [SerializeField] private float _timeRecoveryDuration = 0.3f; // How long slow-mo takes to recover
+    [SerializeField] private float _tintFadeOutDuration = 0.4f;
+    [SerializeField] private float _timeRecoveryDuration = 0.3f;
 
     [Header("Aim & Weapon Settings")]
     [SerializeField] private float _aimSpeed = 2.5f;
@@ -37,6 +39,7 @@ public class PlayerController : MonoBehaviour
     private Vector3 _Input;
     private Vector3 _skewedInput;
     private Vector3 _dashDirection;
+    private float _verticalVelocity;
 
     private bool _isDashing = false;
     private float _dashTimer = 0f;
@@ -46,6 +49,10 @@ public class PlayerController : MonoBehaviour
     private Coroutine _overlayFadeCoroutine;
     private Coroutine _timeRecoveryCoroutine;
     private readonly List<Renderer> _gunRenderers = new List<Renderer>();
+
+    // Boss Sandevistan suppression state
+    private bool _isSandevistanSuppressed = false;
+    private float _externalSpeedMultiplier = 1f;
 
     public bool IsAiming
     {
@@ -62,46 +69,18 @@ public class PlayerController : MonoBehaviour
         get { return _dashCooldown; }
     }
 
-    public float MoveSpeed
+    public void SetBossSandevistanDebuff(bool active, float speedMultiplier = 0.5f)
     {
-        get { return _speed; }
-    }
-
-    public float DashSpeed
-    {
-        get { return _dashSpeed; }
-    }
-
-    public float DashDuration
-    {
-        get { return _dashDuration; }
-    }
-
-    public void AddMoveSpeed(float amount)
-    {
-        _speed += amount;
-        _aimSpeed += amount * 0.5f;
-    }
-
-    public void AddDashSpeed(float amount)
-    {
-        _dashSpeed += amount;
-    }
-
-    public void AddDashDuration(float amount)
-    {
-        _dashDuration += amount;
-    }
-
-    public void ReduceDashCooldown(float amount)
-    {
-        _dashCooldown = Mathf.Max(0.1f, _dashCooldown - amount);
+        _isSandevistanSuppressed = active;
+        _externalSpeedMultiplier = active ? speedMultiplier : 1f;
     }
 
     public void OnPlayerDeath()
     {
         _isAiming = false;
         _isDashing = false;
+        _isSandevistanSuppressed = false;
+        _externalSpeedMultiplier = 1f;
         StopAllCoroutines();
 
         if (_greenTintOverlay != null)
@@ -117,11 +96,6 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        if (_rb != null)
-        {
-            _rb.linearVelocity = Vector3.zero;
-        }
-
         enabled = false;
     }
 
@@ -132,9 +106,9 @@ public class PlayerController : MonoBehaviour
             _animator = GetComponentInChildren<Animator>();
         }
 
-        if (_rb == null)
+        if (_controller == null)
         {
-            _rb = GetComponent<Rigidbody>();
+            _controller = GetComponent<CharacterController>();
         }
 
         if (_mainCamera == null)
@@ -144,10 +118,8 @@ public class PlayerController : MonoBehaviour
 
         if (_gunModel != null)
         {
-            
             _gunModel.SetActive(true);
 
-           
             foreach (Renderer r in _gunModel.GetComponentsInChildren<Renderer>(true))
             {
                 if (r.enabled)
@@ -164,10 +136,6 @@ public class PlayerController : MonoBehaviour
         HandleDashTimers();
         GatherInput();
         Look();
-    }
-
-    private void FixedUpdate()
-    {
         Move();
     }
 
@@ -193,7 +161,6 @@ public class PlayerController : MonoBehaviour
         _isAiming = Input.GetMouseButton(1);
         if (_animator != null) _animator.SetBool("isAiming", _isAiming);
 
-        // Toggle only the gun's visible meshes instead of disabling the whole GameObject
         for (int i = 0; i < _gunRenderers.Count; i++)
         {
             if (_gunRenderers[i] != null)
@@ -227,8 +194,8 @@ public class PlayerController : MonoBehaviour
             _animator.SetFloat("MoveZ", localMove.z, 0.1f, Time.unscaledDeltaTime);
         }
 
-        // Trigger Sandevistan Dash on Shift key
-        if (!_isAiming && _dashCDTimer <= 0 && _skewedInput != Vector3.zero && Input.GetKeyDown(KeyCode.LeftShift))
+        // Trigger Sandevistan Dash on Shift key (blocked if Boss Sandevistan debuff is active)
+        if (!_isAiming && !_isSandevistanSuppressed && _dashCDTimer <= 0 && _skewedInput != Vector3.zero && Input.GetKeyDown(KeyCode.LeftShift))
         {
             StartSandevistanDash();
         }
@@ -249,11 +216,9 @@ public class PlayerController : MonoBehaviour
         if (_overlayFadeCoroutine != null) StopCoroutine(_overlayFadeCoroutine);
         if (_timeRecoveryCoroutine != null) StopCoroutine(_timeRecoveryCoroutine);
 
-        // 1. Slow down global time
         Time.timeScale = _sandevistanTimeScale;
         Time.fixedDeltaTime = 0.02f * Time.timeScale;
 
-        // 2. Enable Green Screen Tint Overlay
         if (_greenTintOverlay != null)
         {
             _greenTintOverlay.SetActive(true);
@@ -267,16 +232,13 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        // 3. Trigger Animator Dash Pose Bool
         if (_animator != null)
             _animator.SetBool("isDashing", true);
 
-        // 4. Spawn Cyber Ghost afterimages
         DashGhost ghost = GetComponent<DashGhost>();
         if (ghost != null)
             ghost.SpawnGhosts(gameObject, _dashDuration);
 
-        // 5. Trigger Camera FOV/Zoom Punch
         StartCoroutine(DashFovPunch());
     }
 
@@ -347,22 +309,47 @@ public class PlayerController : MonoBehaviour
         float halfDuration = _dashDuration * 0.5f;
         float elapsed = 0f;
 
-        while (elapsed < halfDuration)
+        if (_mainCamera.orthographic)
         {
-            _mainCamera.fieldOfView = Mathf.Lerp(_normalFov, _dashFovKick, elapsed / halfDuration);
-            elapsed += Time.unscaledDeltaTime;
-            yield return null;
-        }
+            float normalSize = _mainCamera.orthographicSize;
+            float targetSize = normalSize - 0.8f;
 
-        elapsed = 0f;
-        while (elapsed < halfDuration)
+            while (elapsed < halfDuration)
+            {
+                _mainCamera.orthographicSize = Mathf.Lerp(normalSize, targetSize, elapsed / halfDuration);
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            elapsed = 0f;
+            while (elapsed < halfDuration)
+            {
+                _mainCamera.orthographicSize = Mathf.Lerp(targetSize, normalSize, elapsed / halfDuration);
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            _mainCamera.orthographicSize = normalSize;
+        }
+        else
         {
-            _mainCamera.fieldOfView = Mathf.Lerp(_dashFovKick, _normalFov, elapsed / halfDuration);
-            elapsed += Time.unscaledDeltaTime;
-            yield return null;
-        }
+            while (elapsed < halfDuration)
+            {
+                _mainCamera.fieldOfView = Mathf.Lerp(_normalFov, _dashFovKick, elapsed / halfDuration);
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
 
-        _mainCamera.fieldOfView = _normalFov;
+            elapsed = 0f;
+            while (elapsed < halfDuration)
+            {
+                _mainCamera.fieldOfView = Mathf.Lerp(_dashFovKick, _normalFov, elapsed / halfDuration);
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            _mainCamera.fieldOfView = _normalFov;
+        }
     }
 
     void Look()
@@ -373,7 +360,6 @@ public class PlayerController : MonoBehaviour
         {
             Ray ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
 
-            // Use the exact same Y-height as the muzzle/laser so there is zero camera parallax
             float planeY = _muzzlePoint != null ? _muzzlePoint.position.y : transform.position.y;
             Plane aimPlane = new Plane(Vector3.up, new Vector3(0f, planeY, 0f));
 
@@ -387,7 +373,6 @@ public class PlayerController : MonoBehaviour
                 {
                     Quaternion targetRot = Quaternion.LookRotation(toMouse, Vector3.up);
 
-                    // Compensate for the right-hand gun offset so the laser passes straight through the cursor
                     if (_muzzlePoint != null)
                     {
                         Vector3 localMuzzle = transform.InverseTransformPoint(_muzzlePoint.position);
@@ -414,14 +399,29 @@ public class PlayerController : MonoBehaviour
 
     void Move()
     {
-        if (_isDashing)
+        if (_controller == null || !_controller.enabled) return;
+
+        if (_controller.isGrounded && _verticalVelocity < 0f)
         {
-            _rb.linearVelocity = new Vector3(_dashDirection.x * _dashSpeed, _rb.linearVelocity.y, _dashDirection.z * _dashSpeed);
+            _verticalVelocity = -8f;
         }
         else
         {
-            float currentSpeed = _isAiming ? _aimSpeed : _speed;
-            _rb.linearVelocity = new Vector3(_skewedInput.x * currentSpeed, _rb.linearVelocity.y, _skewedInput.z * currentSpeed);
+            _verticalVelocity += _gravity * Time.deltaTime;
         }
+
+        Vector3 horizontalMove;
+        if (_isDashing)
+        {
+            horizontalMove = _dashDirection * _dashSpeed * Time.unscaledDeltaTime;
+        }
+        else
+        {
+            float currentSpeed = (_isAiming ? _aimSpeed : _speed) * _externalSpeedMultiplier;
+            horizontalMove = _skewedInput * currentSpeed * Time.deltaTime;
+        }
+
+        Vector3 finalMove = horizontalMove + Vector3.up * (_verticalVelocity * Time.deltaTime);
+        _controller.Move(finalMove);
     }
 }

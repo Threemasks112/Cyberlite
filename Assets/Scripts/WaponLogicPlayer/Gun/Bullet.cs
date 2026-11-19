@@ -23,15 +23,16 @@ public class Bullet : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        // Ignore the player and gun colliders on spawn
-        if (collision.gameObject.CompareTag("Player") || collision.transform.root.CompareTag("Player"))
-            return;
-
         EnemyAI enemy = collision.gameObject.GetComponentInParent<EnemyAI>();
         if (enemy != null)
         {
-            int finalDamage = StatsManager.Instance != null ? StatsManager.Instance.RollBulletDamage() : damage;
-            enemy.TakeDamage(finalDamage);
+            enemy.TakeDamage(damage);
+        }
+
+        BossAI boss = collision.gameObject.GetComponentInParent<BossAI>();
+        if (boss != null)
+        {
+            boss.TakeDamage(damage);
         }
 
         Destroy(gameObject);

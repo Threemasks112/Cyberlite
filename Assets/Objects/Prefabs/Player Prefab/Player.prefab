@@ -710,11 +710,10 @@ GameObject:
   - component: {fileID: 9119000606304657148}
   - component: {fileID: 206501751811774681}
   - component: {fileID: 6751823760965195012}
-  - component: {fileID: 8488430068053856796}
   - component: {fileID: 2032106689479897011}
-  - component: {fileID: 7947458671793552618}
   - component: {fileID: 8114568555155852748}
   - component: {fileID: 2143691783427862112}
+  - component: {fileID: 2143608142346505169}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -795,29 +794,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!136 &8488430068053856796
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2154770250246145336}
-  m_Material: {fileID: 13400000, guid: e5f94374753b8464485dec6f6b67b679, type: 2}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.22
-  m_Height: 2.1
-  m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &2032106689479897011
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -830,9 +806,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4027bd571f338954f979f6543dca2b3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  _rb: {fileID: 7947458671793552618}
+  _controller: {fileID: 0}
   _speed: 8
   _turnSpeed: 900
+  _gravity: -25
   _dashSpeed: 20
   _dashDuration: 0.4
   _dashCooldown: 3
@@ -843,40 +820,13 @@ MonoBehaviour:
   _aimSpeed: 2.5
   _groundLayer:
     serializedVersion: 2
-    m_Bits: 128
+    m_Bits: 129
   _gunModel: {fileID: 7576012083091577366}
   _muzzlePoint: {fileID: 4892590859894262653}
   _animator: {fileID: 1015864142576702694}
   _mainCamera: {fileID: 0}
   _dashFovKick: 68
   _normalFov: 60
---- !u!54 &7947458671793552618
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2154770250246145336}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 1
-  m_Constraints: 112
-  m_CollisionDetection: 3
 --- !u!114 &8114568555155852748
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -913,6 +863,31 @@ MonoBehaviour:
   _ghostCount: 15
   _ghostLifetime: 0.4
   _ghostMaterial: {fileID: 2100000, guid: ad074e1ea96c0104495063e2879a449b, type: 2}
+--- !u!143 &2143608142346505169
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2154770250246145336}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2.2
+  m_Radius: 0.35
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2181081745085637328
 GameObject:
   m_ObjectHideFlags: 0
