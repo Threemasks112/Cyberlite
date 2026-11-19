@@ -1,29 +1,40 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// A ring next to the mouse pointer that fills up while the gun reloads.
+// A small "RELOAD" tag floating above the player, with a ring that fills up while the gun reloads.
 // It creates itself when the game starts, so it does not need to be added to any scene.
 [RequireComponent(typeof(CanvasRenderer))]
 public class CyberReloadIndicator : MaskableGraphic
 {
-    private const float RingSize = 46f;
-    private const float RingThickness = 5f;
+    private const float RingSize = 34f;
+    private const float RingThickness = 4f;
     private const float TrackPadding = 2f;
     private const float EdgeSoftness = 1f;
     private const int FullCircleSegments = 72;
     private const float FadeSpeed = 10f;
-    private const float GunSearchInterval = 0.5f;
+    private const float SearchInterval = 0.5f;
 
-    private static readonly Vector2 PointerOffset = new Vector2(38f, -38f);
+    private const float TagWidth = 176f;
+    private const float TagHeight = 48f;
+    private const float TagPadding = 14f;
+
+    // How far above the player's feet the tag floats, in world units
+    private const float HeightAbovePlayer = 1f;
+
     private static readonly Color TrackColor = new Color(0.03f, 0.04f, 0.07f, 0.8f);
-    private static readonly Color FillColor = new Color(0.13f, 0.9f, 1f, 1f);
+    private static readonly Color Cyan = new Color(0.133f, 0.902f, 1f, 1f);
+    private static readonly Color PanelFill = new Color(0.043f, 0.071f, 0.125f, 0.85f);
+    private static readonly Color TextColor = new Color(0.902f, 0.984f, 1f, 1f);
 
     private Canvas parentCanvas;
     private RectTransform canvasRect;
+    private RectTransform tag;
+    private CanvasGroup tagGroup;
     private GunLogic[] guns = new GunLogic[0];
-    private float nextGunSearch;
+    private Transform player;
+    private float nextSearch;
     private float progress;
-    private float alpha;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Create()
@@ -33,16 +44,69 @@ public class CyberReloadIndicator : MaskableGraphic
 
         Canvas canvas = root.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 100;
+        canvas.sortingOrder = 5; // above the HUD, below the pause, death and loading screens
 
         CanvasScaler scaler = root.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 1f;
 
-        GameObject ring = new GameObject("Ring", typeof(RectTransform));
-        ring.transform.SetParent(root.transform, false);
-        ring.AddComponent<CyberReloadIndicator>();
+        // Tag: dark panel with the label on the left and the ring on the right
+        RectTransform tagRect = NewRect("ReloadTag", root.transform);
+        tagRect.anchorMin = Vector2.zero;
+        tagRect.anchorMax = Vector2.zero;
+        tagRect.pivot = new Vector2(0.5f, 0f);
+        tagRect.sizeDelta = new Vector2(TagWidth, TagHeight);
+        CanvasGroup group = tagRect.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        group.blocksRaycasts = false;
+        group.interactable = false;
+
+        CyberFrame panel = tagRect.gameObject.AddComponent<CyberFrame>();
+        panel.Configure(10f, 1.5f, PanelFill, new Color(Cyan.r, Cyan.g, Cyan.b, 0.55f));
+        panel.raycastTarget = false;
+
+        RectTransform labelRect = NewRect("Label", tagRect);
+        labelRect.anchorMin = new Vector2(0f, 0f);
+        labelRect.anchorMax = new Vector2(1f, 1f);
+        labelRect.offsetMin = new Vector2(TagPadding, 0f);
+        labelRect.offsetMax = new Vector2(-(RingSize + TagPadding), 0f);
+        TextMeshProUGUI label = labelRect.gameObject.AddComponent<TextMeshProUGUI>();
+        label.text = "RELOAD";
+        label.fontSize = 18f;
+        label.characterSpacing = 6f;
+        label.color = TextColor;
+        label.alignment = TextAlignmentOptions.MidlineLeft;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.raycastTarget = false;
+        TMP_FontAsset font = FindMenuFont();
+        if (font != null) label.font = font;
+
+        RectTransform ringRect = NewRect("Ring", tagRect);
+        ringRect.anchorMin = new Vector2(1f, 0.5f);
+        ringRect.anchorMax = new Vector2(1f, 0.5f);
+        ringRect.pivot = new Vector2(1f, 0.5f);
+        ringRect.sizeDelta = new Vector2(RingSize, RingSize);
+        ringRect.anchoredPosition = new Vector2(-TagPadding * 0.6f, 0f);
+        ringRect.gameObject.AddComponent<CyberReloadIndicator>();
+    }
+
+    private static RectTransform NewRect(string name, Transform parent)
+    {
+        GameObject created = new GameObject(name, typeof(RectTransform));
+        created.transform.SetParent(parent, false);
+        return (RectTransform)created.transform;
+    }
+
+    // Uses the menus' Orbitron font when the scene has it loaded, otherwise TextMeshPro's default font
+    private static TMP_FontAsset FindMenuFont()
+    {
+        foreach (TMP_FontAsset font in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
+        {
+            if (font.name == "Orbitron-Bold SDF") return font;
+        }
+
+        return null;
     }
 
     protected override void Awake()
@@ -52,36 +116,36 @@ public class CyberReloadIndicator : MaskableGraphic
         raycastTarget = false;
         parentCanvas = GetComponentInParent<Canvas>();
         canvasRect = (RectTransform)parentCanvas.transform;
-
-        rectTransform.anchorMin = Vector2.zero;
-        rectTransform.anchorMax = Vector2.zero;
-        rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        rectTransform.sizeDelta = new Vector2(RingSize, RingSize);
-
-        canvasRenderer.SetAlpha(0f);
+        tag = (RectTransform)transform.parent;
+        tagGroup = tag.GetComponent<CanvasGroup>();
     }
 
     private void Update()
     {
+        if (tagGroup == null) return;
+
         GunLogic reloadingGun = FindReloadingGun();
 
-        // Time stops in the pause and upgrade menus, so the ring hides there
-        bool show = reloadingGun != null && Time.timeScale > 0f;
-        alpha = Mathf.MoveTowards(alpha, show ? 1f : 0f, FadeSpeed * Time.unscaledDeltaTime);
-        canvasRenderer.SetAlpha(alpha);
+        // Hidden while time is stopped (menus), between rooms and after death
+        bool show = reloadingGun != null && player != null && Time.timeScale > 0f
+            && !MapGenerator.IsTransitioning && !PlayerHealth.PlayerIsDead;
 
-        if (alpha <= 0f) return;
+        tagGroup.alpha = Mathf.MoveTowards(tagGroup.alpha, show ? 1f : 0f, FadeSpeed * Time.unscaledDeltaTime);
+        if (tagGroup.alpha <= 0f) return;
 
-        SetProgress(reloadingGun != null ? reloadingGun.ReloadProgress : 1f);
-        FollowPointer();
+        if (reloadingGun != null) SetProgress(reloadingGun.ReloadProgress);
+        FollowPlayer();
     }
 
     private GunLogic FindReloadingGun()
     {
-        if (Time.unscaledTime >= nextGunSearch)
+        if (Time.unscaledTime >= nextSearch)
         {
-            nextGunSearch = Time.unscaledTime + GunSearchInterval;
+            nextSearch = Time.unscaledTime + SearchInterval;
             guns = FindObjectsByType<GunLogic>(FindObjectsSortMode.None);
+
+            PlayerController controller = FindFirstObjectByType<PlayerController>();
+            player = controller != null ? controller.transform : null;
         }
 
         foreach (GunLogic gun in guns)
@@ -100,17 +164,22 @@ public class CyberReloadIndicator : MaskableGraphic
         SetVerticesDirty();
     }
 
-    private void FollowPointer()
+    private void FollowPlayer()
     {
-        Vector2 position = (Vector2)Input.mousePosition / parentCanvas.scaleFactor + PointerOffset;
+        Camera cam = Camera.main;
+        if (cam == null || player == null) return;
+
+        Vector3 screen = cam.WorldToScreenPoint(player.position + Vector3.up * HeightAbovePlayer);
+        if (screen.z < 0f) return; // behind the camera
+
+        Vector2 position = (Vector2)screen / parentCanvas.scaleFactor;
         Vector2 canvasSize = canvasRect.rect.size;
-        float edge = RingSize * 0.5f;
 
-        // Stays fully on screen when the pointer is near an edge
-        position.x = Mathf.Clamp(position.x, edge, canvasSize.x - edge);
-        position.y = Mathf.Clamp(position.y, edge, canvasSize.y - edge);
+        // Stays fully on screen when the player is near an edge
+        position.x = Mathf.Clamp(position.x, TagWidth * 0.5f, canvasSize.x - TagWidth * 0.5f);
+        position.y = Mathf.Clamp(position.y, 0f, canvasSize.y - TagHeight);
 
-        rectTransform.anchoredPosition = position;
+        tag.anchoredPosition = position;
     }
 
     protected override void OnPopulateMesh(VertexHelper vh)
@@ -124,7 +193,7 @@ public class CyberReloadIndicator : MaskableGraphic
         float fillInner = fillOuter - RingThickness;
 
         DrawArc(vh, center, fillInner - TrackPadding, outer, 1f, TrackColor);
-        DrawArc(vh, center, fillInner, fillOuter, Mathf.Clamp01(progress), FillColor);
+        DrawArc(vh, center, fillInner, fillOuter, Mathf.Clamp01(progress), Cyan);
     }
 
     // Draws clockwise from the top of the ring, with softly faded edges
