@@ -9435,7 +9435,7 @@ MonoBehaviour:
   m_FillRect: {fileID: 123004047}
   m_HandleRect: {fileID: 39742832}
   m_Direction: 0
-  m_MinValue: 0.005
+  m_MinValue: 0.001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 1
@@ -36569,7 +36569,7 @@ MonoBehaviour:
   levelMusic: {fileID: 8300000, guid: acca990d3ceb2bf41bfad4704a49b9b0, type: 3}
   bossMusic: {fileID: 8300000, guid: 918cdde2c00d24645a16afff6c5a9a71, type: 3}
   victoryMusic: {fileID: 0}
-  musicGroup: {fileID: 5807544984483670356, guid: 76e7c957c468dd84ea4d82ab81f4ac58, type: 2}
+  musicGroup: {fileID: 5807544984483670356, guid: 3a0e62c58a374eb42b3a1d045621b8a6, type: 2}
   volume: 0.8
   crossfadeLength: 2.5
 --- !u!1 &551224946
@@ -94836,7 +94836,7 @@ MonoBehaviour:
   m_FillRect: {fileID: 805225657}
   m_HandleRect: {fileID: 1493170578}
   m_Direction: 0
-  m_MinValue: 0.005
+  m_MinValue: 0.001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 1
@@ -112103,15 +112103,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c403c43fa9eac9488811e3555a3fef7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomLoadingScreen
-  panel: {fileID: 983392584}
-  panelGroup: {fileID: 983392586}
-  runner: {fileID: 839779061}
-  trackFill: {fileID: 53906642}
-  routeText: {fileID: 309929929}
-  statusText: {fileID: 1520476053}
-  fadeInLength: 0.25
+  font: {fileID: 11400000, guid: a1fcba08efbab6e43bd0fc57dc7e523d, type: 2}
+  barColor: {r: 1, g: 1, b: 1, a: 1}
+  barBackColor: {r: 1, g: 1, b: 1, a: 0.15}
+  barSize: {x: 600, y: 12}
   runLength: 1.6
-  fadeOutLength: 0.35
 --- !u!1 &1799833748
 GameObject:
   m_ObjectHideFlags: 0
@@ -123046,7 +123042,7 @@ MonoBehaviour:
   m_FillRect: {fileID: 86340563}
   m_HandleRect: {fileID: 1874131311}
   m_Direction: 0
-  m_MinValue: 0.005
+  m_MinValue: 0.001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 1

@@ -126,10 +126,8 @@ public class MapGenerator : MonoBehaviour
         if (controller != null) controller.SetInputLocked(true);
 
         var screen = RoomLoadingScreen.Instance;
-        string from = RoomLabel(Depth);
-        string to = RoomLabel(Depth + 1);
 
-        if (screen != null) yield return screen.Cover(from, to);
+        if (screen != null) yield return screen.Cover();
 
         // Fully covered now: any dash ghosts still around are removed so none follow into the next room
         if (ghosts != null) ghosts.ClearGhosts();
@@ -156,13 +154,6 @@ public class MapGenerator : MonoBehaviour
         nextDoorTime = Time.unscaledTime + 0.25f;
         IsTransitioning = false;
         transitioning = false;
-    }
-
-    private string RoomLabel(int depth)
-    {
-        if (depth == 0) return "START";
-        if (IsBossDepth(depth)) return "BOSS";
-        return "ROOM " + depth.ToString("00");
     }
 
     private void OnDestroy()
