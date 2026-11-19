@@ -9798,18 +9798,6 @@ PrefabInstance:
       value: Player
       objectReference: {fileID: 0}
     - target: {fileID: 8114568555155852748, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
-      propertyPath: _hitFlashColor.b
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8114568555155852748, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
-      propertyPath: _hitFlashColor.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8114568555155852748, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
-      propertyPath: _hitFlashColor.r
-      value: 0.33127156
-      objectReference: {fileID: 0}
-    - target: {fileID: 8114568555155852748, guid: e1644d9219e0d624fbb2de1dea838eb4, type: 3}
       propertyPath: _damageFlashOverlay
       value: 
       objectReference: {fileID: 1280600572}
@@ -19434,7 +19422,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 247e945187f8d22469dcea5fe76c8400, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatsManager
-  Damage: 200
+  Damage: 100
   CriticalChance: 0
   CriticalDamageMultiplyer: 1
   MagazineSize: 5
@@ -29952,10 +29940,6 @@ PrefabInstance:
       propertyPath: player
       value: 
       objectReference: {fileID: 1339376694}
-    - target: {fileID: 1397496687801416366, guid: c49df434c0a435248abc1e82c28a70b1, type: 3}
-      propertyPath: _groundLayer.m_Bits
-      value: 128
-      objectReference: {fileID: 0}
     - target: {fileID: 1397496687801416366, guid: c49df434c0a435248abc1e82c28a70b1, type: 3}
       propertyPath: _bossSandyScreenTint
       value: 

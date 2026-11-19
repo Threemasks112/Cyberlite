@@ -844,10 +844,15 @@ MonoBehaviour:
   _damageFlashOverlay: {fileID: 0}
   _screenFlashDuration: 0.35
   _maxFlashAlpha: 0.35
-  _hitFlashColor: {r: 3, g: 0.15, b: 0.15, a: 1}
+  _hitFlashColor: {r: 0.33127156, g: 0, b: 0, a: 1}
   _hitFlashDuration: 0.12
   _animator: {fileID: 1015864142576702694}
   _deathRestartDelay: 4
+  _regenDelay: 10
+  _regenPerSecond: 5
+  _deathSound: {fileID: 0}
+  _deathVolume: 1
+  _sfxGroup: {fileID: 0}
 --- !u!114 &2143691783427862112
 MonoBehaviour:
   m_ObjectHideFlags: 0
