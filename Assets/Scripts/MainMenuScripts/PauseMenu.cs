@@ -6,23 +6,37 @@ public class PauseMenu : MonoBehaviour
     public GameObject PauseMenuPanel;
     public GameObject OptionsPanel;
     public GameObject ShowStatsPanel;
-    public GameObject SoundsPanelPause; 
-    public GameObject VideoPanelPause; 
-
+    public GameObject SoundsPanelPause;
+    public GameObject VideoPanelPause;
 
     public string MainMenuScene = "NEW_MainMenu";
 
     public static bool IsPaused { get; private set; }
-    
+
     private float timeScaleBeforePause = 1f;
+    private PlayerController _playerController;
 
     void Start()
     {
-        PauseMenuPanel.SetActive(false);
-        OptionsPanel.SetActive(false);
-        SoundsPanelPause.SetActive(false);
-        VideoPanelPause.SetActive(false);
+        if (PauseMenuPanel != null) PauseMenuPanel.SetActive(false);
+        if (OptionsPanel != null) OptionsPanel.SetActive(false);
+        if (SoundsPanelPause != null) SoundsPanelPause.SetActive(false);
+        if (VideoPanelPause != null) VideoPanelPause.SetActive(false);
+
         IsPaused = false;
+        Time.timeScale = 1f;
+        Time.fixedDeltaTime = 0.02f;
+
+        _playerController = Object.FindAnyObjectByType<PlayerController>();
+    }
+
+    void OnDisable()
+    {
+        IsPaused = false;
+        if (_playerController != null)
+        {
+            _playerController.SetPaused(false);
+        }
     }
 
     void Update()
@@ -35,15 +49,15 @@ public class PauseMenu : MonoBehaviour
             {
                 Pause();
             }
-            else if (SoundsPanelPause.activeSelf)
+            else if (SoundsPanelPause != null && SoundsPanelPause.activeSelf)
             {
                 BacktoPauseOptionsSounds();
             }
-            else if (VideoPanelPause.activeSelf)
+            else if (VideoPanelPause != null && VideoPanelPause.activeSelf)
             {
                 BackToOptionsVideo();
             }
-            else if (OptionsPanel.activeSelf)
+            else if (OptionsPanel != null && OptionsPanel.activeSelf)
             {
                 BackToPauseMenu();
             }
@@ -56,37 +70,68 @@ public class PauseMenu : MonoBehaviour
 
     public void Pause()
     {
-        timeScaleBeforePause = Time.timeScale;
-        Time.timeScale = 0f;
+        if (_playerController == null)
+        {
+            _playerController = Object.FindAnyObjectByType<PlayerController>();
+        }
+
+        // Capture current scale (or dash slow-mo scale), clamp to > 0 so we never restore 0f by accident
+        timeScaleBeforePause = Time.timeScale > 0.01f ? Time.timeScale : 1f;
         IsPaused = true;
 
-        PauseMenuPanel.SetActive(true);
-        ShowStatsPanel.SetActive(true);
+        Time.timeScale = 0f;
+        Time.fixedDeltaTime = 0.02f;
+
+        if (_playerController != null)
+        {
+            _playerController.SetPaused(true);
+        }
+
+        if (PauseMenuPanel != null) PauseMenuPanel.SetActive(true);
+        if (ShowStatsPanel != null) ShowStatsPanel.SetActive(true);
     }
 
     // Buttons
     public void ResumeGame()
     {
-        Time.timeScale = timeScaleBeforePause;
         IsPaused = false;
 
-        PauseMenuPanel.SetActive(false);
-        ShowStatsPanel.SetActive(false); 
-        OptionsPanel.SetActive(false);
+        if (PauseMenuPanel != null) PauseMenuPanel.SetActive(false);
+        if (ShowStatsPanel != null) ShowStatsPanel.SetActive(false);
+        if (OptionsPanel != null) OptionsPanel.SetActive(false);
+        if (SoundsPanelPause != null) SoundsPanelPause.SetActive(false);
+        if (VideoPanelPause != null) VideoPanelPause.SetActive(false);
+
+        if (_playerController != null)
+        {
+            _playerController.SetPaused(false);
+        }
+
+        // If PlayerController isn't mid-dash-recovery, restore normal speed or the saved pre-pause scale
+        if (_playerController == null || !_playerController.IsRestoringTime)
+        {
+            float targetScale = timeScaleBeforePause > 0.01f ? timeScaleBeforePause : 1f;
+            Time.timeScale = targetScale;
+            Time.fixedDeltaTime = Mathf.Max(0.0001f, 0.02f * Time.timeScale);
+        }
     }
 
     public void Options()
     {
-        PauseMenuPanel.SetActive(false);
-        OptionsPanel.SetActive(true);
+        if (PauseMenuPanel != null) PauseMenuPanel.SetActive(false);
+        if (OptionsPanel != null) OptionsPanel.SetActive(true);
     }
 
     public void EndRun()
     {
-        
+        IsPaused = false;
+        if (_playerController != null)
+        {
+            _playerController.SetPaused(false);
+        }
+
         Time.timeScale = 1f;
         Time.fixedDeltaTime = 0.02f;
-        IsPaused = false;
 
         SceneManager.LoadScene(MainMenuScene);
     }
@@ -94,41 +139,38 @@ public class PauseMenu : MonoBehaviour
     public void QuitGame()
     {
         Application.Quit();
-
         Debug.Log("Quiting Game");
     }
 
     // Back Buttons
     public void BackToPauseMenu()
     {
-        OptionsPanel.SetActive(false);
-        PauseMenuPanel.SetActive(true);
+        if (OptionsPanel != null) OptionsPanel.SetActive(false);
+        if (PauseMenuPanel != null) PauseMenuPanel.SetActive(true);
     }
 
     public void BacktoPauseOptionsSounds()
     {
-        SoundsPanelPause.SetActive(false);
-        OptionsPanel.SetActive(true);
+        if (SoundsPanelPause != null) SoundsPanelPause.SetActive(false);
+        if (OptionsPanel != null) OptionsPanel.SetActive(true);
     }
 
     public void BackToOptionsVideo()
     {
-        VideoPanelPause.SetActive(false);
-        OptionsPanel.SetActive(true);
+        if (VideoPanelPause != null) VideoPanelPause.SetActive(false);
+        if (OptionsPanel != null) OptionsPanel.SetActive(true);
     }
-
 
     // Go to in Options
     public void GoToSound()
     {
-        OptionsPanel.SetActive(false);
-        SoundsPanelPause.SetActive(true);
+        if (OptionsPanel != null) OptionsPanel.SetActive(false);
+        if (SoundsPanelPause != null) SoundsPanelPause.SetActive(true);
     }
 
     public void GoToVideo()
     {
-        OptionsPanel.SetActive(false);
-        VideoPanelPause.SetActive(true);
+        if (OptionsPanel != null) OptionsPanel.SetActive(false);
+        if (VideoPanelPause != null) VideoPanelPause.SetActive(true);
     }
-
 }

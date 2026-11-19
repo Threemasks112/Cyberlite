@@ -47,6 +47,7 @@ public class PlayerController : MonoBehaviour
 
     private bool _isAiming = false;
     private bool _isInputLocked = false;
+    private bool _isPaused = false;
     private Coroutine _overlayFadeCoroutine;
     private Coroutine _timeRecoveryCoroutine;
     private readonly List<Renderer> _gunRenderers = new List<Renderer>();
@@ -57,8 +58,12 @@ public class PlayerController : MonoBehaviour
 
     public bool IsAiming
     {
-        get { return enabled && !_isInputLocked && _isAiming; }
+        get { return enabled && !_isInputLocked && !_isPaused && _isAiming; }
     }
+
+    public bool IsPaused => _isPaused;
+
+    public bool IsRestoringTime => _timeRecoveryCoroutine != null;
 
     public float DashCooldownTimer
     {
@@ -112,6 +117,23 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    // Pause coordination used by PauseMenu
+    public void SetPaused(bool paused)
+    {
+        _isPaused = paused;
+
+        if (paused)
+        {
+            Time.timeScale = 0f;
+            Time.fixedDeltaTime = 0.02f;
+        }
+        else if (_timeRecoveryCoroutine == null && !_isDashing)
+        {
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+        }
+    }
+
     // Upgrade hooks used by UpgradeManager
     public void AddMoveSpeed(float amount)
     {
@@ -150,6 +172,7 @@ public class PlayerController : MonoBehaviour
         _isAiming = false;
         _isDashing = false;
         _isInputLocked = true;
+        _isPaused = false;
         _isSandevistanSuppressed = false;
         _externalSpeedMultiplier = 1f;
         StopAllCoroutines();
@@ -209,6 +232,8 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (_isPaused) return;
+
         HandleDashTimers();
         GatherInput();
         Look();
@@ -350,20 +375,28 @@ public class PlayerController : MonoBehaviour
 
     private IEnumerator SmoothRestoreTime()
     {
-        float startScale = Time.timeScale;
+        float startScale = Time.timeScale > 0.01f ? Time.timeScale : _sandevistanTimeScale;
         float elapsed = 0f;
 
         while (elapsed < _timeRecoveryDuration)
         {
-            Time.timeScale = Mathf.Lerp(startScale, 1f, elapsed / _timeRecoveryDuration);
-            Time.fixedDeltaTime = 0.02f * Time.timeScale;
-
-            elapsed += Time.unscaledDeltaTime;
+            if (!_isPaused)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / _timeRecoveryDuration);
+                Time.timeScale = Mathf.Lerp(startScale, 1f, t);
+                Time.fixedDeltaTime = Mathf.Max(0.0001f, 0.02f * Time.timeScale);
+            }
             yield return null;
         }
 
-        Time.timeScale = 1f;
-        Time.fixedDeltaTime = 0.02f;
+        if (!_isPaused)
+        {
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+        }
+
+        _timeRecoveryCoroutine = null;
     }
 
     private IEnumerator FadeOutGreenTint()
@@ -378,10 +411,12 @@ public class PlayerController : MonoBehaviour
 
             while (elapsed < _tintFadeOutDuration)
             {
-                float newAlpha = Mathf.Lerp(originalAlpha, 0f, elapsed / _tintFadeOutDuration);
-                tintImage.color = new Color(startColor.r, startColor.g, startColor.b, newAlpha);
-
-                elapsed += Time.unscaledDeltaTime;
+                if (!_isPaused)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    float newAlpha = Mathf.Lerp(originalAlpha, 0f, elapsed / _tintFadeOutDuration);
+                    tintImage.color = new Color(startColor.r, startColor.g, startColor.b, newAlpha);
+                }
                 yield return null;
             }
 
@@ -405,16 +440,22 @@ public class PlayerController : MonoBehaviour
 
             while (elapsed < halfDuration)
             {
-                _mainCamera.orthographicSize = Mathf.Lerp(normalSize, targetSize, elapsed / halfDuration);
-                elapsed += Time.unscaledDeltaTime;
+                if (!_isPaused)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    _mainCamera.orthographicSize = Mathf.Lerp(normalSize, targetSize, elapsed / halfDuration);
+                }
                 yield return null;
             }
 
             elapsed = 0f;
             while (elapsed < halfDuration)
             {
-                _mainCamera.orthographicSize = Mathf.Lerp(targetSize, normalSize, elapsed / halfDuration);
-                elapsed += Time.unscaledDeltaTime;
+                if (!_isPaused)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    _mainCamera.orthographicSize = Mathf.Lerp(targetSize, normalSize, elapsed / halfDuration);
+                }
                 yield return null;
             }
 
@@ -424,16 +465,22 @@ public class PlayerController : MonoBehaviour
         {
             while (elapsed < halfDuration)
             {
-                _mainCamera.fieldOfView = Mathf.Lerp(_normalFov, _dashFovKick, elapsed / halfDuration);
-                elapsed += Time.unscaledDeltaTime;
+                if (!_isPaused)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    _mainCamera.fieldOfView = Mathf.Lerp(_normalFov, _dashFovKick, elapsed / halfDuration);
+                }
                 yield return null;
             }
 
             elapsed = 0f;
             while (elapsed < halfDuration)
             {
-                _mainCamera.fieldOfView = Mathf.Lerp(_dashFovKick, _normalFov, elapsed / halfDuration);
-                elapsed += Time.unscaledDeltaTime;
+                if (!_isPaused)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    _mainCamera.fieldOfView = Mathf.Lerp(_dashFovKick, _normalFov, elapsed / halfDuration);
+                }
                 yield return null;
             }
 
