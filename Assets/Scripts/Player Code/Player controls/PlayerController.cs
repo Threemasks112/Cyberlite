@@ -69,6 +69,43 @@ public class PlayerController : MonoBehaviour
         get { return _dashCooldown; }
     }
 
+    public float MoveSpeed
+    {
+        get { return _speed; }
+    }
+
+    public float DashSpeed
+    {
+        get { return _dashSpeed; }
+    }
+
+    public float DashDuration
+    {
+        get { return _dashDuration; }
+    }
+
+    // Upgrade hooks used by UpgradeManager
+    public void AddMoveSpeed(float amount)
+    {
+        _speed += amount;
+        _aimSpeed += amount * 0.5f; // aiming also gets faster (matches the card text)
+    }
+
+    public void AddDashSpeed(float amount)
+    {
+        _dashSpeed += amount;
+    }
+
+    public void AddDashDuration(float amount)
+    {
+        _dashDuration += amount;
+    }
+
+    public void ReduceDashCooldown(float amount)
+    {
+        _dashCooldown = Mathf.Max(0.1f, _dashCooldown - amount);
+    }
+
     public void SetBossSandevistanDebuff(bool active, float speedMultiplier = 0.5f)
     {
         _isSandevistanSuppressed = active;
