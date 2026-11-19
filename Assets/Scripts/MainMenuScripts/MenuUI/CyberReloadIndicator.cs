@@ -7,24 +7,25 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public class CyberReloadIndicator : MaskableGraphic
 {
-    private const float RingSize = 34f;
-    private const float RingThickness = 4f;
+    private const float RingSize = 22f;
+    private const float RingThickness = 3f;
     private const float TrackPadding = 2f;
     private const float EdgeSoftness = 1f;
     private const int FullCircleSegments = 72;
     private const float FadeSpeed = 10f;
     private const float SearchInterval = 0.5f;
 
-    private const float TagWidth = 176f;
-    private const float TagHeight = 48f;
-    private const float TagPadding = 14f;
+    private const float TagWidth = 112f;
+    private const float TagHeight = 26f;
+    private const float RingGap = 6f; // space between the text and the ring
+    private const float FontSize = 13f;
 
     // How far above the player's feet the tag floats, in world units
     private const float HeightAbovePlayer = 1f;
 
     private static readonly Color TrackColor = new Color(0.03f, 0.04f, 0.07f, 0.8f);
     private static readonly Color Cyan = new Color(0.133f, 0.902f, 1f, 1f);
-    private static readonly Color PanelFill = new Color(0.043f, 0.071f, 0.125f, 0.85f);
+    private static readonly Color OutlineColor = new Color(0.027f, 0.039f, 0.071f, 1f);
     private static readonly Color TextColor = new Color(0.902f, 0.984f, 1f, 1f);
 
     private Canvas parentCanvas;
@@ -51,7 +52,7 @@ public class CyberReloadIndicator : MaskableGraphic
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 1f;
 
-        // Tag: dark panel with the label on the left and the ring on the right
+        // Tag: the label on the left and the ring on the right, with no background
         RectTransform tagRect = NewRect("ReloadTag", root.transform);
         tagRect.anchorMin = Vector2.zero;
         tagRect.anchorMax = Vector2.zero;
@@ -62,32 +63,32 @@ public class CyberReloadIndicator : MaskableGraphic
         group.blocksRaycasts = false;
         group.interactable = false;
 
-        CyberFrame panel = tagRect.gameObject.AddComponent<CyberFrame>();
-        panel.Configure(10f, 1.5f, PanelFill, new Color(Cyan.r, Cyan.g, Cyan.b, 0.55f));
-        panel.raycastTarget = false;
-
         RectTransform labelRect = NewRect("Label", tagRect);
         labelRect.anchorMin = new Vector2(0f, 0f);
         labelRect.anchorMax = new Vector2(1f, 1f);
-        labelRect.offsetMin = new Vector2(TagPadding, 0f);
-        labelRect.offsetMax = new Vector2(-(RingSize + TagPadding), 0f);
+        labelRect.offsetMin = Vector2.zero;
+        labelRect.offsetMax = new Vector2(-(RingSize + RingGap), 0f);
         TextMeshProUGUI label = labelRect.gameObject.AddComponent<TextMeshProUGUI>();
-        label.text = "RELOAD";
-        label.fontSize = 18f;
-        label.characterSpacing = 6f;
-        label.color = TextColor;
-        label.alignment = TextAlignmentOptions.MidlineLeft;
-        label.textWrappingMode = TextWrappingModes.NoWrap;
-        label.raycastTarget = false;
         TMP_FontAsset font = FindMenuFont();
         if (font != null) label.font = font;
+        label.text = "RELOAD";
+        label.fontSize = FontSize;
+        label.characterSpacing = 4f;
+        label.color = TextColor;
+        label.alignment = TextAlignmentOptions.MidlineRight; // sits right up against the ring
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.raycastTarget = false;
+
+        // A thin dark outline keeps the text readable over bright floors, now that there is no box behind it
+        label.outlineWidth = 0.25f;
+        label.outlineColor = OutlineColor;
 
         RectTransform ringRect = NewRect("Ring", tagRect);
         ringRect.anchorMin = new Vector2(1f, 0.5f);
         ringRect.anchorMax = new Vector2(1f, 0.5f);
         ringRect.pivot = new Vector2(1f, 0.5f);
         ringRect.sizeDelta = new Vector2(RingSize, RingSize);
-        ringRect.anchoredPosition = new Vector2(-TagPadding * 0.6f, 0f);
+        ringRect.anchoredPosition = Vector2.zero;
         ringRect.gameObject.AddComponent<CyberReloadIndicator>();
     }
 
