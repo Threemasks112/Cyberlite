@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class DashGhost : MonoBehaviour
@@ -9,10 +10,23 @@ public class DashGhost : MonoBehaviour
     [SerializeField] private Material _ghostMaterial; // Transparent / glowing neon material
 
     private SkinnedMeshRenderer[] _skinnedRenderers;
+    private readonly List<GameObject> _liveGhosts = new List<GameObject>();
 
     public void SpawnGhosts(GameObject characterModel, float dashDuration)
     {
         StartCoroutine(GhostRoutine(characterModel, dashDuration));
+    }
+
+    // Removes every ghost straight away and stops any still waiting to spawn (used when changing rooms)
+    public void ClearGhosts()
+    {
+        StopAllCoroutines();
+
+        foreach (GameObject ghost in _liveGhosts)
+        {
+            if (ghost != null) Destroy(ghost);
+        }
+        _liveGhosts.Clear();
     }
 
     private IEnumerator GhostRoutine(GameObject characterModel, float dashDuration)
@@ -49,6 +63,8 @@ public class DashGhost : MonoBehaviour
             }
 
             // Destroy snapshot after its lifetime ends
+            _liveGhosts.RemoveAll(g => g == null);
+            _liveGhosts.Add(ghostObj);
             Destroy(ghostObj, _ghostLifetime);
 
             // Wait in unscaled real-time so it works smoothly during Sandevistan slow motion

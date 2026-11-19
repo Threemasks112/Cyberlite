@@ -10,12 +10,14 @@ public class MainMenu : MonoBehaviour
     public GameObject ControlsPanel;
     public GameObject CreditsPanel;
 
-
+    [Tooltip("The game scene Start Game loads. Must match a scene in File > Build Profiles exactly")]
+    public string GameScene = "Game_Update_Pause_UI";
 
     // Main Menu Cotrolls
     public void StartMap()
     {
-        SceneManager.LoadScene("MAPDEMO 1");
+        Time.timeScale = 1f; // in case the last run ended while the game was frozen
+        SceneManager.LoadScene(GameScene);
     }
 
     public void OpenOptions()

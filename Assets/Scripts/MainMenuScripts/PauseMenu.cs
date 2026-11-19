@@ -10,7 +10,7 @@ public class PauseMenu : MonoBehaviour
     public GameObject VideoPanelPause; 
 
 
-    public string MainMenuScene = "Main Menu";
+    public string MainMenuScene = "NEW_MainMenu";
 
     public static bool IsPaused { get; private set; }
     
@@ -27,7 +27,7 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
-        if (PlayerHealth.PlayerIsDead) return;
+        if (PlayerHealth.PlayerIsDead || VictoryScreen.IsShowing || MapGenerator.IsTransitioning) return;
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {

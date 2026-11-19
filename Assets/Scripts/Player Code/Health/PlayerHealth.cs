@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
@@ -19,6 +20,24 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private float _hitFlashDuration = 0.12f;
     [SerializeField] private Animator _animator;
     [SerializeField] private float _deathRestartDelay = 2.5f;
+
+    [Header("Health Regen")]
+    [Tooltip("Seconds without taking damage before health starts coming back")]
+    [SerializeField] private float _regenDelay = 10f;
+    [Tooltip("Health restored per second while regenerating")]
+    [SerializeField] private float _regenPerSecond = 5f;
+
+    private float _lastHitTime = -999f;
+    private float _regenProgress; // collects fractions of a health point between frames
+
+    /// <summary>True while health is currently coming back (the HUD uses this to colour the number).</summary>
+    public bool IsRegenerating { get; private set; }
+
+    [Header("Death Sound")]
+    [SerializeField] private AudioClip _deathSound;
+    [SerializeField, Range(0f, 1f)] private float _deathVolume = 1f;
+    [Tooltip("Drag the SFX group from MasterMixer here so the Sound Effects slider controls this sound.")]
+    [SerializeField] private AudioMixerGroup _sfxGroup;
 
     private bool _isDead = false;
     private Coroutine _screenFlashCoroutine;
@@ -58,9 +77,31 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    // Uses scaled time, so health does not come back while the game is paused or the upgrade screen is open
+    private void Update()
+    {
+        IsRegenerating = false;
+        if (_isDead || currentHealth >= maxHealth || _regenPerSecond <= 0f) return;
+        if (Time.time - _lastHitTime < _regenDelay) return;
+
+        IsRegenerating = true;
+        _regenProgress += _regenPerSecond * Time.deltaTime;
+
+        int restored = Mathf.FloorToInt(_regenProgress);
+        if (restored <= 0) return;
+
+        _regenProgress -= restored;
+        currentHealth = Mathf.Min(maxHealth, currentHealth + restored);
+    }
+
     public void TakeDamage(int damage)
     {
-        if (_isDead) return;
+        // No damage while the loading screen covers the room change
+        if (_isDead || MapGenerator.IsTransitioning) return;
+
+        // Any hit restarts the wait before regen begins
+        _lastHitTime = Time.time;
+        _regenProgress = 0f;
 
         damage = ReduceByArmor(damage);
         currentHealth -= damage;
@@ -141,6 +182,8 @@ public class PlayerHealth : MonoBehaviour
         PlayerIsDead = true;
         Debug.Log("Game Over - Player died!");
 
+        PlayDeathSound();
+
         Time.timeScale = 1f;
         Time.fixedDeltaTime = 0.02f;
 
@@ -166,6 +209,18 @@ public class PlayerHealth : MonoBehaviour
         }
 
         StartCoroutine(ShowDeathScreenAfterDelay());
+    }
+
+    // Uses its own AudioSource, so it never cuts off or changes the settings of other sounds on the player
+    private void PlayDeathSound()
+    {
+        if (_deathSound == null) return;
+
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        source.outputAudioMixerGroup = _sfxGroup;
+        source.PlayOneShot(_deathSound, _deathVolume);
     }
 
     // Scenes without a death screen restart on their own, like they always have

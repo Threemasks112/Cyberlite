@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -38,6 +39,9 @@ public class MapGenerator : MonoBehaviour
     public event Action RunCompleted;
 
     public int Depth { get; private set; }
+    public int RoomsBeforeBoss => roomsBeforeBoss;
+    /// <summary>True for the depth the boss room is loaded at.</summary>
+    public bool IsBossDepth(int depth) => depth > roomsBeforeBoss;
     public int Seed => seed;
     public Room CurrentRoom { get; private set; }
 
@@ -104,13 +108,66 @@ public class MapGenerator : MonoBehaviour
     public void TakeDoor(RoomDoor door)
     {
         if (transitioning || door.Destination == null || Time.unscaledTime < nextDoorTime) return;
+        StartCoroutine(TransitionTo(door.Destination));
+    }
+
+    /// <summary>True while the loading screen between rooms is up (the pause menu stays closed meanwhile).</summary>
+    public static bool IsTransitioning { get; private set; }
+
+    // Covers the screen and swaps the room behind it. The game keeps running underneath, with the player's
+    // input locked, so a dash, the slow motion and any animation finish in the old room instead of the new one.
+    private IEnumerator TransitionTo(Room destination)
+    {
         transitioning = true;
-        nextDoorTime = Time.unscaledTime + 0.25f;
+        IsTransitioning = true;
+
+        var controller = player != null ? player.GetComponent<PlayerController>() : null;
+        var ghosts = player != null ? player.GetComponent<DashGhost>() : null;
+        if (controller != null) controller.SetInputLocked(true);
+
+        var screen = RoomLoadingScreen.Instance;
+        string from = RoomLabel(Depth);
+        string to = RoomLabel(Depth + 1);
+
+        if (screen != null) yield return screen.Cover(from, to);
+
+        // Fully covered now: any dash ghosts still around are removed so none follow into the next room
+        if (ghosts != null) ghosts.ClearGhosts();
+
+        // Animations play out during the run, still in the old room
+        if (screen != null) yield return screen.Run();
+        else yield return new WaitForSecondsRealtime(0.4f);
+
+        // The dash slow motion has had time to recover, but make sure the new room starts at normal speed
+        Time.timeScale = 1f;
+        Time.fixedDeltaTime = 0.02f;
+        if (ghosts != null) ghosts.ClearGhosts();
 
         Depth++;
-        LoadRoom(door.Destination);
+        LoadRoom(destination);
 
+        // One frame for the player and animator to settle at the new spawn point before it is shown
+        yield return null;
+
+        if (screen != null) yield return screen.Uncover();
+
+        if (controller != null) controller.SetInputLocked(false);
+
+        nextDoorTime = Time.unscaledTime + 0.25f;
+        IsTransitioning = false;
         transitioning = false;
+    }
+
+    private string RoomLabel(int depth)
+    {
+        if (depth == 0) return "START";
+        if (IsBossDepth(depth)) return "BOSS";
+        return "ROOM " + depth.ToString("00");
+    }
+
+    private void OnDestroy()
+    {
+        IsTransitioning = false;
     }
 
     private void LoadRoom(Room prefab)
