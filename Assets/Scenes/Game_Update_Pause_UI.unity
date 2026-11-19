@@ -3930,10 +3930,7 @@ MonoBehaviour:
   button1Text: {fileID: 771506555}
   button2Text: {fileID: 1099627219}
   button3Text: {fileID: 1758774834}
-  cards:
-  - {fileID: 184204269}
-  - {fileID: 1666707050}
-  - {fileID: 827514485}
+  cards: []
 --- !u!4 &55810916
 Transform:
   m_ObjectHideFlags: 0

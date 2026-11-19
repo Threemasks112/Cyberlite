@@ -42,6 +42,7 @@ public class UpgradeManager : MonoBehaviour
     public void GenerateChoices()
     {
         PlayerController player = FindFirstObjectByType<PlayerController>();
+        FindCardsIfMissing();
 
         List<UpgradeType> options = new List<UpgradeType>();
         foreach (UpgradeType upgrade in System.Enum.GetValues(typeof(UpgradeType)))
@@ -60,6 +61,18 @@ public class UpgradeManager : MonoBehaviour
         ShowChoice(0, button1Text);
         ShowChoice(1, button2Text);
         ShowChoice(2, button3Text);
+    }
+
+    // The card list can lose its link in the scene, so the cards are found on the level up screen instead
+    private void FindCardsIfMissing()
+    {
+        if (cards != null && cards.Length > 0 && cards[0] != null) return;
+
+        Transform screen = GameMaster.Instance != null && GameMaster.Instance.levelUpScreen != null
+            ? GameMaster.Instance.levelUpScreen.transform
+            : transform;
+
+        cards = screen.GetComponentsInChildren<CyberUpgradeCard>(true);
     }
 
     private bool IsMaxedOut(UpgradeType upgrade, PlayerController player)
