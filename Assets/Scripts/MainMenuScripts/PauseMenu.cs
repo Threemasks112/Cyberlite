@@ -27,7 +27,7 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
-        if (PlayerHealth.PlayerIsDead || VictoryScreen.IsShowing) return;
+        if (PlayerHealth.PlayerIsDead || VictoryScreen.IsShowing || MapGenerator.IsTransitioning) return;
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {

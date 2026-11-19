@@ -106,6 +106,33 @@ public class PlayerController : MonoBehaviour
         _dashCooldown = Mathf.Max(0.1f, _dashCooldown - amount);
     }
 
+    // While locked the player stands still and ignores input, but the script keeps running so animations,
+    // slow motion and the green tint can finish on their own. Used by the room loading screen.
+    private bool _inputLocked = false;
+
+    public void SetInputLocked(bool locked)
+    {
+        _inputLocked = locked;
+        if (!locked) return;
+
+        if (_isDashing) EndSandevistanDash(); // stops the dash carrying the player through the door
+
+        _isAiming = false;
+        _Input = Vector3.zero;
+        _skewedInput = Vector3.zero;
+
+        if (_animator != null)
+        {
+            _animator.SetBool("isAiming", false);
+            _animator.SetBool("isRunning", false);
+        }
+
+        for (int i = 0; i < _gunRenderers.Count; i++)
+        {
+            if (_gunRenderers[i] != null) _gunRenderers[i].enabled = false;
+        }
+    }
+
     public void SetBossSandevistanDebuff(bool active, float speedMultiplier = 0.5f)
     {
         _isSandevistanSuppressed = active;
@@ -193,7 +220,7 @@ public class PlayerController : MonoBehaviour
 
     void GatherInput()
     {
-        if (_isDashing) return;
+        if (_isDashing || _inputLocked) return;
 
         _isAiming = Input.GetMouseButton(1);
         if (_animator != null) _animator.SetBool("isAiming", _isAiming);

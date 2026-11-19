@@ -96,7 +96,8 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
-        if (_isDead) return;
+        // No damage while the loading screen covers the room change
+        if (_isDead || MapGenerator.IsTransitioning) return;
 
         // Any hit restarts the wait before regen begins
         _lastHitTime = Time.time;
