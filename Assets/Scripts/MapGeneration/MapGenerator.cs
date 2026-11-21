@@ -140,6 +140,7 @@ public class MapGenerator : MonoBehaviour
         Time.timeScale = 1f;
         Time.fixedDeltaTime = 0.02f;
         if (ghosts != null) ghosts.ClearGhosts();
+        StatPickUp.ClearAllPickups();
 
         Depth++;
         LoadRoom(destination);
@@ -190,6 +191,10 @@ public class MapGenerator : MonoBehaviour
     {
         if (player == null) return;
 
+        var cc = player.GetComponent<CharacterController>();
+        bool ccWasEnabled = cc != null && cc.enabled;
+        if (ccWasEnabled) cc.enabled = false;
+
         var rb = player.GetComponent<Rigidbody>();
         if (rb != null)
         {
@@ -200,5 +205,7 @@ public class MapGenerator : MonoBehaviour
         }
         player.SetPositionAndRotation(target.position, target.rotation);
         Physics.SyncTransforms();
+
+        if (ccWasEnabled) cc.enabled = true;
     }
 }

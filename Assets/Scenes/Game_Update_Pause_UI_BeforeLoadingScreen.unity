@@ -110486,7 +110486,7 @@ MonoBehaviour:
   ShowStatsPanel: {fileID: 1510855207}
   SoundsPanelPause: {fileID: 409757830}
   VideoPanelPause: {fileID: 2009694204}
-  MainMenuScene: NEW_MainMenu
+  MainMenuScene: MainMenu
 --- !u!114 &1798657224
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -110512,7 +110512,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 169e652c537662d4bafecfe17834a952, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathScreen
-  MainMenuScene: NEW_MainMenu
+  MainMenuScene: MainMenu
   deathPanel: {fileID: 1199993534}
   firstButton: {fileID: 1260531952}
   fadeInLength: 0.4
@@ -110528,7 +110528,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6c3dae1855c34741b0c7f114b9684b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VictoryScreen
-  MainMenuScene: NEW_MainMenu
+  MainMenuScene: MainMenu
   victoryPanel: {fileID: 1473310443}
   firstButton: {fileID: 1447491051}
   showDelay: 3

@@ -9,7 +9,7 @@ public class PauseMenu : MonoBehaviour
     public GameObject SoundsPanelPause;
     public GameObject VideoPanelPause;
 
-    public string MainMenuScene = "NEW_MainMenu";
+    public string MainMenuScene = "MainMenu";
 
     public static bool IsPaused { get; private set; }
 

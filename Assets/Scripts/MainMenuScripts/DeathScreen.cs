@@ -6,10 +6,13 @@ using UnityEngine.UI;
 // Goes on UICanvas next to PauseMenu. PlayerHealth opens the panel, and its three buttons call the public methods below.
 public class DeathScreen : MonoBehaviour
 {
-    public string MainMenuScene = "NEW_MainMenu";
+    public string MainMenuScene = "MainMenu";
 
     [Tooltip("The panel to show when the player dies. Only this object gets hidden and shown")]
     [SerializeField] private GameObject deathPanel;
+
+    [Tooltip("Optional gameplay HUD CanvasGroup to unblock while the death screen is open")]
+    [SerializeField] private CanvasGroup gameHudGroup;
 
     [Tooltip("Selected when the screen opens, so it also works with the keyboard")]
     [SerializeField] private Button firstButton;
@@ -22,6 +25,12 @@ public class DeathScreen : MonoBehaviour
     private void Awake()
     {
         if (deathPanel != null) deathPanel.SetActive(false);
+
+        if (gameHudGroup == null)
+        {
+            GameObject hudObj = GameObject.Find("GameUI");
+            if (hudObj != null) gameHudGroup = hudObj.GetComponent<CanvasGroup>();
+        }
     }
 
     // The game is frozen while this screen is open, so the fade runs on unscaled time
@@ -40,8 +49,22 @@ public class DeathScreen : MonoBehaviour
             return;
         }
 
+        if (gameHudGroup != null)
+        {
+            gameHudGroup.interactable = false;
+            gameHudGroup.blocksRaycasts = false;
+        }
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
         panelGroup = deathPanel.GetComponent<CanvasGroup>();
-        if (panelGroup != null) panelGroup.alpha = 0f;
+        if (panelGroup != null)
+        {
+            panelGroup.alpha = 0f;
+            panelGroup.interactable = true;
+            panelGroup.blocksRaycasts = true;
+        }
 
         deathPanel.SetActive(true);
         Time.timeScale = 0f;
@@ -74,6 +97,12 @@ public class DeathScreen : MonoBehaviour
 
     private void LoadScene(string sceneName)
     {
+        if (gameHudGroup != null)
+        {
+            gameHudGroup.interactable = true;
+            gameHudGroup.blocksRaycasts = true;
+        }
+
         Time.timeScale = 1f;
         Time.fixedDeltaTime = 0.02f;
         SceneManager.LoadScene(sceneName);

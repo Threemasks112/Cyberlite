@@ -67,7 +67,9 @@ public class BossAI : MonoBehaviour
     public int sandyFinisherDamage = 35;
     public float sandyFinisherRadius = 5.2f;
     public float sandyCooldown = 14.0f;
+    [Tooltip("Optional: leave blank to auto-find BossSandyTintOverlay under SandevistanCanvas at runtime.")]
     [SerializeField] private GameObject _bossSandyScreenTint;
+    [SerializeField] private string _sandyTintOverlayName = "BossSandyTintOverlay";
     [SerializeField] private float _sandyTintMaxAlpha = 0.35f;
     [SerializeField] private float _sandyTintFadeOut = 0.35f;
     [ColorUsage(true, true)]
@@ -103,6 +105,7 @@ public class BossAI : MonoBehaviour
     private Coroutine _sandyTintFadeRoutine;
     private Coroutine _timeRecoveryRoutine;
     private bool _isSandyGlowing;
+    private bool _isSandyTintActive;
 
     private void Awake()
     {
@@ -122,6 +125,14 @@ public class BossAI : MonoBehaviour
             _spawnHeightOffset = transform.position.y - agent.nextPosition.y;
         }
 
+        ResolvePlayerAndTint();
+
+        _renderers = GetComponentsInChildren<Renderer>();
+        _propBlock = new MaterialPropertyBlock();
+    }
+
+    private void ResolvePlayerAndTint()
+    {
         if (player == null)
         {
             GameObject p = GameObject.Find("Player");
@@ -131,19 +142,58 @@ public class BossAI : MonoBehaviour
 
         if (player != null)
         {
-            _playerHealth = player.GetComponent<PlayerHealth>();
-            _playerController = player.GetComponent<PlayerController>();
-            _playerRb = player.GetComponent<Rigidbody>();
-            _playerCC = player.GetComponent<CharacterController>();
+            if (_playerHealth == null) _playerHealth = player.GetComponent<PlayerHealth>();
+            if (_playerController == null) _playerController = player.GetComponent<PlayerController>();
+            if (_playerRb == null) _playerRb = player.GetComponent<Rigidbody>();
+            if (_playerCC == null) _playerCC = player.GetComponent<CharacterController>();
         }
 
-        _renderers = GetComponentsInChildren<Renderer>();
-        _propBlock = new MaterialPropertyBlock();
+        if (_bossSandyScreenTint == null && !string.IsNullOrEmpty(_sandyTintOverlayName))
+        {
+            GameObject canvasObj = GameObject.Find("SandevistanCanvas");
+            if (canvasObj != null)
+            {
+                Transform child = canvasObj.transform.Find(_sandyTintOverlayName);
+                if (child != null) _bossSandyScreenTint = child.gameObject;
+            }
+
+            if (_bossSandyScreenTint == null)
+            {
+                _bossSandyScreenTint = GameObject.Find(_sandyTintOverlayName);
+            }
+        }
+
+        if (_bossSandyScreenTint != null)
+        {
+            Image img = _bossSandyScreenTint.GetComponent<Image>();
+            if (img != null) img.raycastTarget = false;
+        }
     }
 
     private void Update()
     {
-        if (_state == BossState.Dead || player == null) return;
+        if (_state == BossState.Dead) return;
+
+        // Keep boss tint hidden while paused so it never sits over the pause menu
+        if (Time.timeScale <= 0.001f)
+        {
+            if (_bossSandyScreenTint != null && _bossSandyScreenTint.activeSelf)
+            {
+                _bossSandyScreenTint.SetActive(false);
+            }
+            return;
+        }
+
+        if (_isSandyTintActive && _bossSandyScreenTint != null && !_bossSandyScreenTint.activeSelf)
+        {
+            _bossSandyScreenTint.SetActive(true);
+        }
+
+        if (player == null)
+        {
+            ResolvePlayerAndTint();
+            if (player == null) return;
+        }
 
         if (_state == BossState.Chasing && agent != null && agent.enabled)
         {
@@ -356,14 +406,20 @@ public class BossAI : MonoBehaviour
 
         while (elapsed < duration)
         {
-            Time.timeScale = Mathf.Lerp(startScale, 1f, elapsed / duration);
-            Time.fixedDeltaTime = 0.02f * Time.timeScale;
-            elapsed += Time.unscaledDeltaTime;
+            if (Time.timeScale > 0.001f)
+            {
+                Time.timeScale = Mathf.Lerp(startScale, 1f, elapsed / duration);
+                Time.fixedDeltaTime = 0.02f * Time.timeScale;
+                elapsed += Time.unscaledDeltaTime;
+            }
             yield return null;
         }
 
-        Time.timeScale = 1f;
-        Time.fixedDeltaTime = 0.02f;
+        if (_playerController == null || !_playerController.IsPaused)
+        {
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+        }
     }
 
     // ---------------------------------------------------------
@@ -555,10 +611,13 @@ public class BossAI : MonoBehaviour
 
     private void EnableBossSandyTint()
     {
+        if (_bossSandyScreenTint == null) ResolvePlayerAndTint();
         if (_bossSandyScreenTint == null) return;
+
         if (_sandyTintFadeRoutine != null) StopCoroutine(_sandyTintFadeRoutine);
 
-        _bossSandyScreenTint.SetActive(true);
+        _isSandyTintActive = true;
+        _bossSandyScreenTint.SetActive(Time.timeScale > 0.001f);
         Image img = _bossSandyScreenTint.GetComponent<Image>();
         if (img != null)
         {
@@ -570,14 +629,30 @@ public class BossAI : MonoBehaviour
 
     private void DisableBossSandyTint()
     {
-        if (_bossSandyScreenTint == null || !_bossSandyScreenTint.activeSelf) return;
+        _isSandyTintActive = false;
+        if (_bossSandyScreenTint == null) return;
+
         if (_sandyTintFadeRoutine != null) StopCoroutine(_sandyTintFadeRoutine);
+
+        if (!_bossSandyScreenTint.activeInHierarchy || Time.timeScale <= 0.001f)
+        {
+            Image img = _bossSandyScreenTint.GetComponent<Image>();
+            if (img != null)
+            {
+                Color c = img.color;
+                c.a = 0f;
+                img.color = c;
+            }
+            _bossSandyScreenTint.SetActive(false);
+            return;
+        }
+
         _sandyTintFadeRoutine = StartCoroutine(FadeOutBossSandyTint());
     }
 
     private IEnumerator FadeOutBossSandyTint()
     {
-        Image img = _bossSandyScreenTint.GetComponent<Image>();
+        Image img = _bossSandyScreenTint != null ? _bossSandyScreenTint.GetComponent<Image>() : null;
         if (img != null)
         {
             Color startColor = img.color;
@@ -586,16 +661,20 @@ public class BossAI : MonoBehaviour
 
             while (elapsed < _sandyTintFadeOut)
             {
-                elapsed += Time.unscaledDeltaTime;
-                float a = Mathf.Lerp(startAlpha, 0f, elapsed / _sandyTintFadeOut);
-                img.color = new Color(startColor.r, startColor.g, startColor.b, a);
+                if (Time.timeScale > 0.001f)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    float a = Mathf.Lerp(startAlpha, 0f, elapsed / _sandyTintFadeOut);
+                    img.color = new Color(startColor.r, startColor.g, startColor.b, a);
+                }
                 yield return null;
             }
 
-            img.color = new Color(startColor.r, startColor.g, startColor.b, _sandyTintMaxAlpha);
+            img.color = new Color(startColor.r, startColor.g, startColor.b, 0f);
         }
 
-        _bossSandyScreenTint.SetActive(false);
+        if (_bossSandyScreenTint != null) _bossSandyScreenTint.SetActive(false);
+        _sandyTintFadeRoutine = null;
     }
 
     private IEnumerator AnimateSandyActivationWave()
@@ -756,6 +835,7 @@ public class BossAI : MonoBehaviour
     {
         _state = BossState.Dead;
         StopAllCoroutines();
+        _isSandyTintActive = false;
 
         Time.timeScale = 1f;
         Time.fixedDeltaTime = 0.02f;
@@ -871,6 +951,7 @@ public class BossAI : MonoBehaviour
     private void StopAllActions()
     {
         StopAllCoroutines();
+        _isSandyTintActive = false;
         Time.timeScale = 1f;
         Time.fixedDeltaTime = 0.02f;
         SetBossSandyGlow(false);
