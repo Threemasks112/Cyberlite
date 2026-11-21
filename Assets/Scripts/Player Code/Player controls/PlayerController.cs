@@ -50,6 +50,7 @@ public class PlayerController : MonoBehaviour
     private bool _isPaused = false;
     private Coroutine _overlayFadeCoroutine;
     private Coroutine _timeRecoveryCoroutine;
+    private float _tintAlphaBeforePause = 0.4f;
     private readonly List<Renderer> _gunRenderers = new List<Renderer>();
 
     // Boss Sandevistan suppression state
@@ -121,6 +122,7 @@ public class PlayerController : MonoBehaviour
     public void SetPaused(bool paused)
     {
         _isPaused = paused;
+        SetSandevistanTintPaused(paused);
 
         if (paused)
         {
@@ -131,6 +133,36 @@ public class PlayerController : MonoBehaviour
         {
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
+        }
+    }
+
+    private void SetSandevistanTintPaused(bool paused)
+    {
+        if (_greenTintOverlay == null) return;
+
+        Image tintImage = _greenTintOverlay.GetComponent<Image>();
+
+        if (paused)
+        {
+            if (tintImage != null && tintImage.color.a > 0.001f)
+            {
+                _tintAlphaBeforePause = tintImage.color.a;
+            }
+            _greenTintOverlay.SetActive(false);
+        }
+        else if (_isDashing)
+        {
+            _greenTintOverlay.SetActive(true);
+            if (tintImage != null)
+            {
+                Color c = tintImage.color;
+                c.a = _tintAlphaBeforePause > 0.001f ? _tintAlphaBeforePause : 0.4f;
+                tintImage.color = c;
+            }
+        }
+        else if (_overlayFadeCoroutine != null)
+        {
+            _greenTintOverlay.SetActive(true);
         }
     }
 
@@ -424,6 +456,7 @@ public class PlayerController : MonoBehaviour
         }
 
         _greenTintOverlay.SetActive(false);
+        _overlayFadeCoroutine = null;
     }
 
     private IEnumerator DashFovPunch()

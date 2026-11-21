@@ -7,10 +7,13 @@ using UnityEngine.UI;
 // Goes on UICanvas next to DeathScreen. Opens when the final boss dies, and its three buttons call the public methods below.
 public class VictoryScreen : MonoBehaviour
 {
-    public string MainMenuScene = "NEW_MainMenu";
+    public string MainMenuScene = "MainMenu";
 
     [Tooltip("The panel to show when the boss is beaten. Only this object gets hidden and shown")]
     [SerializeField] private GameObject victoryPanel;
+
+    [Tooltip("Optional gameplay HUD CanvasGroup to unblock while the victory screen is open")]
+    [SerializeField] private CanvasGroup gameHudGroup;
 
     [Tooltip("Selected when the screen opens, so it also works with the keyboard")]
     [SerializeField] private Button firstButton;
@@ -36,6 +39,12 @@ public class VictoryScreen : MonoBehaviour
     {
         IsShowing = false;
         if (victoryPanel != null) victoryPanel.SetActive(false);
+
+        if (gameHudGroup == null)
+        {
+            GameObject hudObj = GameObject.Find("GameUI");
+            if (hudObj != null) gameHudGroup = hudObj.GetComponent<CanvasGroup>();
+        }
     }
 
     private void OnEnable()
@@ -76,9 +85,23 @@ public class VictoryScreen : MonoBehaviour
         if (pauseMenu != null && PauseMenu.IsPaused) pauseMenu.ResumeGame();
         if (GameMaster.Instance != null && GameMaster.Instance.levelUpScreen != null) GameMaster.Instance.levelUpScreen.SetActive(false);
 
+        if (gameHudGroup != null)
+        {
+            gameHudGroup.interactable = false;
+            gameHudGroup.blocksRaycasts = false;
+        }
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
         IsShowing = true;
         panelGroup = victoryPanel.GetComponent<CanvasGroup>();
-        if (panelGroup != null) panelGroup.alpha = 0f;
+        if (panelGroup != null)
+        {
+            panelGroup.alpha = 0f;
+            panelGroup.interactable = true;
+            panelGroup.blocksRaycasts = true;
+        }
 
         victoryPanel.SetActive(true);
         Time.timeScale = 0f;
@@ -118,6 +141,12 @@ public class VictoryScreen : MonoBehaviour
 
     private void LoadScene(string sceneName)
     {
+        if (gameHudGroup != null)
+        {
+            gameHudGroup.interactable = true;
+            gameHudGroup.blocksRaycasts = true;
+        }
+
         IsShowing = false;
         Time.timeScale = 1f;
         Time.fixedDeltaTime = 0.02f;

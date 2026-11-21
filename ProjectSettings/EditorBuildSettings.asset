@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/NEW_MainMenu.unity
+    path: Assets/Scenes/MainMenu.unity
     guid: b02e0e5d0d3caaf4595be88cd22fe1e4
   - enabled: 1
     path: Assets/Scenes/Game_Update_Pause_UI.unity

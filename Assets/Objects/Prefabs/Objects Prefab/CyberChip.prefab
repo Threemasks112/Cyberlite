@@ -116,7 +116,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 110, y: 10, z: 2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!222 &2387933896118104626
 CanvasRenderer:
@@ -139,3 +139,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatPickUp
   levelUpValue: 1
+  _snapToGroundOnStart: 1
+  _spawnHeightAboveFloor: 0.35
+  _raycastStartHeight: 3
+  _raycastMaxDistance: 15
+  _visualTransform: {fileID: 0}
+  _spinSpeed: 95
+  _bobAmplitude: 0.16
+  _bobFrequency: 2.6
+  _showGroundCircle: 1
+  _circleRadius: 0.65
+  _groundOffset: 0.04
+  _groundLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  _circleMaterial: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  _circleColor: {r: 0, g: 1, b: 1, a: 0.56078434}
