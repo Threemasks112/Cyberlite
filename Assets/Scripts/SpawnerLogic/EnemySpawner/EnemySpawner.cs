@@ -1,13 +1,13 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
 {
     [Header("Spawner Settings")]
     public GameObject enemyEntity;
-    public List<Transform> spawnPoints = new List<Transform>();
+    public Transform[] spawnPoints;
     public int enemyPerSpawn = 1;
+    public int maxEnemiesPerSpawn = 4;
     public float minSpawnDelay = 0.2f;
     public float maxSpawnDelay = 0.8f;
 
@@ -24,7 +24,7 @@ public class EnemySpawner : MonoBehaviour
             return;
         }
 
-        if (spawnPoints == null || spawnPoints.Count == 0)
+        if (spawnPoints == null || spawnPoints.Length == 0)
         {
             Debug.LogError($"EnemySpawner on '{gameObject.name}' has 0 spawnPoints assigned! Assign them on the Room prefab.", this);
             return;
@@ -37,7 +37,13 @@ public class EnemySpawner : MonoBehaviour
     {
         GameMaster gm = GameMaster.Instance != null ? GameMaster.Instance : Object.FindAnyObjectByType<GameMaster>();
 
-        for (int s = 0; s < spawnPoints.Count; s++)
+        int effectiveCount = enemyPerSpawn;
+        if (GameModeState.IsEndlessMode && GameModeState.ActiveModifier == LoopModifierType.SwarmProtocol)
+        {
+            effectiveCount = Mathf.Min(Mathf.Max(enemyPerSpawn, maxEnemiesPerSpawn), enemyPerSpawn + 1);
+        }
+
+        for (int s = 0; s < spawnPoints.Length; s++)
         {
             Transform point = spawnPoints[s];
             if (point == null)
@@ -46,7 +52,7 @@ public class EnemySpawner : MonoBehaviour
                 continue;
             }
 
-            for (int i = 0; i < enemyPerSpawn; i++)
+            for (int i = 0; i < effectiveCount; i++)
             {
                 Instantiate(enemyEntity, point.position, point.rotation);
 

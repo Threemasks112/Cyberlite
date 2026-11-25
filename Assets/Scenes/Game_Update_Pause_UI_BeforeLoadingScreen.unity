@@ -1660,7 +1660,7 @@ GameObject:
   - component: {fileID: 23791404}
   - component: {fileID: 23791403}
   m_Layer: 0
-  m_Name: SatsManager
+  m_Name: StatsManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1691,6 +1691,37 @@ MonoBehaviour:
   DashDurastion: 0.2
   DashCooldown: 1
   Armor: 0
+  LifeStealOnHit: 0
+  HasGravedigger: 0
+  GravediggerHealPerKill: 10
+  HasExecutioner: 0
+  ExecutionerThreshold: 0.3
+  ExecutionerBonusMultiplier: 1.5
+  HasLastRound: 0
+  LastRoundDamageMultiplier: 1.35
+  HasGlassCannon: 0
+  HasOvercharge: 0
+  OverchargeEveryNShots: 4
+  OverchargeDamageMultiplier: 1.75
+  HasPhaseDash: 0
+  PhaseDashAmmoRefill: 2
+  HasKineticBattery: 0
+  KineticBatteryCooldownRefund: 0.5
+  HasSecondWind: 0
+  SecondWindUsed: 0
+  SecondWindHealPercent: 0.3
+  HasCombatMedic: 0
+  CombatMedicDelayMultiplier: 0.5
+  CombatMedicInCombatRate: 0.4
+  HasAdrenalineRush: 0
+  AdrenalineHealthThreshold: 0.35
+  AdrenalineFireRateMultiplier: 0.75
+  AdrenalineMoveSpeedMultiplier: 1.2
+  AdrenalineCritBonus: 15
+  HasScavenger: 0
+  ScavengerExtraShardChance: 0.35
+  loopHealthScalePerLoop: 0.4
+  loopDamageScalePerLoop: 0.2
   EnemyHealth: 100
   EnemyDamage: 25
   EnemyArmor: 0
@@ -3926,6 +3957,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 785609ce462752848adeec2332fbe8b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeManager
+  perkOfferChance: 0.25
   currentChoices: 000000000000000000000000
   button1Text: {fileID: 771506555}
   button2Text: {fileID: 1099627219}
@@ -110514,6 +110546,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeathScreen
   MainMenuScene: MainMenu
   deathPanel: {fileID: 1199993534}
+  gameHudGroup: {fileID: 0}
   firstButton: {fileID: 1260531952}
   fadeInLength: 0.4
 --- !u!114 &1798657226
@@ -110530,6 +110563,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VictoryScreen
   MainMenuScene: MainMenu
   victoryPanel: {fileID: 1473310443}
+  gameHudGroup: {fileID: 0}
   firstButton: {fileID: 1447491051}
   showDelay: 3
   fadeInLength: 0.6
@@ -111163,6 +111197,7 @@ GameObject:
   - component: {fileID: 1810217952}
   - component: {fileID: 1810217955}
   - component: {fileID: 1810217956}
+  - component: {fileID: 1810217957}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -111302,6 +111337,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
   _target: {fileID: 1542492221}
   _offset: {x: -12, y: 10, z: -12}
+--- !u!114 &1810217957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810217951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21fec77c84b31324da06f28d7dfb568f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraOcclusionFader
+  target: {fileID: 0}
+  targetOffset: {x: 0, y: 1.1, z: 0}
+  occluderLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  castRadius: 0.45
+  cameraNearPadding: 0.3
+  fadedAlpha: 0.25
+  fadeSpeed: 10
 --- !u!1 &1810650475
 GameObject:
   m_ObjectHideFlags: 0
@@ -129201,6 +129257,8 @@ MonoBehaviour:
   startRoomPrefab: {fileID: 2207793199787770497, guid: 85087d679264dac41ac2b988237cc3e4, type: 3}
   combatPool: {fileID: 11400000, guid: 1f7a09c20a7beda4fa1b1495a73017b9, type: 2}
   bossRoomPrefab: {fileID: 7163296205617585706, guid: f033b668c92a79d488787ab028992979, type: 3}
+  endlessCombatPool: {fileID: 0}
+  endlessBossPrefabs: []
   roomsBeforeBoss: 4
   startChoices: 2
   choicesPerRoom: 2

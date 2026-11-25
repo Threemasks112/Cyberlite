@@ -109,6 +109,22 @@ public class BossAI : MonoBehaviour
 
     private void Awake()
     {
+        StatsManager stats = StatsManager.Instance;
+        if (stats != null && GameModeState.IsEndlessMode)
+        {
+            maxHealth = Mathf.Max(1, Mathf.RoundToInt(maxHealth * stats.GetEnemyHealthMultiplier()));
+
+            float dmgMult = stats.GetEnemyDamageMultiplier();
+            meleeDamage = Mathf.Max(1, Mathf.RoundToInt(meleeDamage * dmgMult));
+            chargeDamage = Mathf.Max(1, Mathf.RoundToInt(chargeDamage * dmgMult));
+            slamDamage = Mathf.Max(1, Mathf.RoundToInt(slamDamage * dmgMult));
+            sandyFinisherDamage = Mathf.Max(1, Mathf.RoundToInt(sandyFinisherDamage * dmgMult));
+
+            float spdMult = stats.GetEnemySpeedMultiplier();
+            walkSpeed *= spdMult;
+            chargeSpeed *= spdMult;
+        }
+
         currentHealth = maxHealth;
 
         if (agent == null) agent = GetComponent<NavMeshAgent>();

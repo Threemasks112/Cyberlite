@@ -610,7 +610,7 @@ Transform:
   m_GameObject: {fileID: 5149277408282148851}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.577282, y: 0.15530074, z: -3.7020035}
+  m_LocalPosition: {x: 11.02, y: 0.15530074, z: -8.9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -694,7 +694,7 @@ Transform:
   m_GameObject: {fileID: 5955868952849314945}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.38, y: 0.16247666, z: 3.1573715}
+  m_LocalPosition: {x: -2.38, y: 0.16247666, z: -2.24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -757,7 +757,7 @@ Transform:
   m_GameObject: {fileID: 6611740968384558796}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: -1.24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -786,6 +786,7 @@ MonoBehaviour:
   - {fileID: 8651276649422481485}
   - {fileID: 8614394494817031066}
   enemyPerSpawn: 1
+  maxEnemiesPerSpawn: 4
   minSpawnDelay: 0.2
   maxSpawnDelay: 0.8
 --- !u!1 &6737287520570967790
@@ -813,7 +814,7 @@ Transform:
   m_GameObject: {fileID: 6737287520570967790}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.7762337, y: 0.16349092, z: -3.7020035}
+  m_LocalPosition: {x: -8.8, y: 0.16349092, z: -7.53}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -844,7 +845,7 @@ Transform:
   m_GameObject: {fileID: 6863860447541840800}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.94, y: 0.16583201, z: 3.1573715}
+  m_LocalPosition: {x: 9.45, y: 0.16583201, z: 1.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2473,7 +2474,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 7bf8770586e1759439adbf8d2efccedf, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 6c9df6654ccfa9d48af0ae30d771e479, type: 2}
   m_BuildHeightMesh: 0
 --- !u!114 &7384559550469580726
 MonoBehaviour:

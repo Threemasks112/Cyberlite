@@ -13,7 +13,7 @@ public class PlayerController : MonoBehaviour
 
     [Header("Dash Settings")]
     [SerializeField] private float _dashSpeed = 25f;
-    [SerializeField] private float _dashDuration = 0.35f; // Real-world duration
+    [SerializeField] private float _dashDuration = 0.35f; 
     [SerializeField] private float _dashCooldown = 1f;
 
     [Header("Sandevistan (Slow Motion & FX)")]
@@ -24,6 +24,8 @@ public class PlayerController : MonoBehaviour
 
     [Header("Aim & Weapon Settings")]
     [SerializeField] private float _aimSpeed = 2.5f;
+    [SerializeField] private float _aimTurnSpeed = 22f;
+    [SerializeField] private float _minAimDistance = 0.6f;
     [SerializeField] private LayerMask _groundLayer;
     [SerializeField] private GameObject _gunModel;
     [SerializeField] private Transform _muzzlePoint;
@@ -46,11 +48,12 @@ public class PlayerController : MonoBehaviour
     private float _dashCDTimer = 0f;
 
     private bool _isAiming = false;
-    private bool _isInputLocked = false;
     private bool _isPaused = false;
+    private bool _isInputLocked = false;
+    private bool _isRestoringTime = false;
+
     private Coroutine _overlayFadeCoroutine;
     private Coroutine _timeRecoveryCoroutine;
-    private float _tintAlphaBeforePause = 0.4f;
     private readonly List<Renderer> _gunRenderers = new List<Renderer>();
 
     // Boss Sandevistan suppression state
@@ -59,12 +62,18 @@ public class PlayerController : MonoBehaviour
 
     public bool IsAiming
     {
-        get { return enabled && !_isInputLocked && !_isPaused && _isAiming; }
+        get { return enabled && !_isPaused && !_isInputLocked && _isAiming; }
     }
 
-    public bool IsPaused => _isPaused;
+    public bool IsPaused
+    {
+        get { return _isPaused; }
+    }
 
-    public bool IsRestoringTime => _timeRecoveryCoroutine != null;
+    public bool IsRestoringTime
+    {
+        get { return _isRestoringTime; }
+    }
 
     public float DashCooldownTimer
     {
@@ -91,23 +100,17 @@ public class PlayerController : MonoBehaviour
         get { return _dashDuration; }
     }
 
-    // Room transition lock used by MapGenerator
-    public void SetInputLocked(bool locked)
+    public void SetPaused(bool paused)
     {
-        _isInputLocked = locked;
-
-        if (locked)
+        _isPaused = paused;
+        if (_isPaused)
         {
-            _Input = Vector3.zero;
-            _skewedInput = Vector3.zero;
             _isAiming = false;
-
             if (_animator != null)
             {
-                _animator.SetBool("isRunning", false);
                 _animator.SetBool("isAiming", false);
+                _animator.SetBool("isRunning", false);
             }
-
             for (int i = 0; i < _gunRenderers.Count; i++)
             {
                 if (_gunRenderers[i] != null)
@@ -118,51 +121,32 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // Pause coordination used by PauseMenu
-    public void SetPaused(bool paused)
+    public void SetInputLocked(bool locked)
     {
-        _isPaused = paused;
-        SetSandevistanTintPaused(paused);
-
-        if (paused)
+        _isInputLocked = locked;
+        if (_isInputLocked)
         {
-            Time.timeScale = 0f;
-            Time.fixedDeltaTime = 0.02f;
-        }
-        else if (_timeRecoveryCoroutine == null && !_isDashing)
-        {
-            Time.timeScale = 1f;
-            Time.fixedDeltaTime = 0.02f;
-        }
-    }
+            _Input = Vector3.zero;
+            _skewedInput = Vector3.zero;
+            _isAiming = false;
+            _isDashing = false;
 
-    private void SetSandevistanTintPaused(bool paused)
-    {
-        if (_greenTintOverlay == null) return;
-
-        Image tintImage = _greenTintOverlay.GetComponent<Image>();
-
-        if (paused)
-        {
-            if (tintImage != null && tintImage.color.a > 0.001f)
+            if (_animator != null)
             {
-                _tintAlphaBeforePause = tintImage.color.a;
+                _animator.SetBool("isAiming", false);
+                _animator.SetBool("isRunning", false);
+                _animator.SetBool("isDashing", false);
+                _animator.SetFloat("MoveX", 0f);
+                _animator.SetFloat("MoveZ", 0f);
             }
-            _greenTintOverlay.SetActive(false);
-        }
-        else if (_isDashing)
-        {
-            _greenTintOverlay.SetActive(true);
-            if (tintImage != null)
+
+            for (int i = 0; i < _gunRenderers.Count; i++)
             {
-                Color c = tintImage.color;
-                c.a = _tintAlphaBeforePause > 0.001f ? _tintAlphaBeforePause : 0.4f;
-                tintImage.color = c;
+                if (_gunRenderers[i] != null)
+                {
+                    _gunRenderers[i].enabled = false;
+                }
             }
-        }
-        else if (_overlayFadeCoroutine != null)
-        {
-            _greenTintOverlay.SetActive(true);
         }
     }
 
@@ -188,6 +172,12 @@ public class PlayerController : MonoBehaviour
         _dashCooldown = Mathf.Max(0.1f, _dashCooldown - amount);
     }
 
+    public void ReduceActiveDashCooldown(float amount)
+    {
+        if (amount <= 0f || _dashCDTimer <= 0f) return;
+        _dashCDTimer = Mathf.Max(0f, _dashCDTimer - amount);
+    }
+
     public void SetBossSandevistanDebuff(bool active, float speedMultiplier = 0.5f)
     {
         _isSandevistanSuppressed = active;
@@ -203,8 +193,9 @@ public class PlayerController : MonoBehaviour
     {
         _isAiming = false;
         _isDashing = false;
-        _isInputLocked = true;
         _isPaused = false;
+        _isInputLocked = false;
+        _isRestoringTime = false;
         _isSandevistanSuppressed = false;
         _externalSpeedMultiplier = 1f;
         StopAllCoroutines();
@@ -289,20 +280,15 @@ public class PlayerController : MonoBehaviour
 
     void GatherInput()
     {
-        if (_isDashing) return;
-
         if (_isInputLocked)
         {
-            _isAiming = false;
             _Input = Vector3.zero;
             _skewedInput = Vector3.zero;
-            if (_animator != null)
-            {
-                _animator.SetBool("isAiming", false);
-                _animator.SetBool("isRunning", false);
-            }
+            _isAiming = false;
             return;
         }
+
+        if (_isDashing) return;
 
         _isAiming = Input.GetMouseButton(1);
         if (_animator != null) _animator.SetBool("isAiming", _isAiming);
@@ -360,7 +346,11 @@ public class PlayerController : MonoBehaviour
         }
 
         if (_overlayFadeCoroutine != null) StopCoroutine(_overlayFadeCoroutine);
-        if (_timeRecoveryCoroutine != null) StopCoroutine(_timeRecoveryCoroutine);
+        if (_timeRecoveryCoroutine != null)
+        {
+            StopCoroutine(_timeRecoveryCoroutine);
+            _isRestoringTime = false;
+        }
 
         Time.timeScale = _sandevistanTimeScale;
         Time.fixedDeltaTime = 0.02f * Time.timeScale;
@@ -407,17 +397,17 @@ public class PlayerController : MonoBehaviour
 
     private IEnumerator SmoothRestoreTime()
     {
-        float startScale = Time.timeScale > 0.01f ? Time.timeScale : _sandevistanTimeScale;
+        _isRestoringTime = true;
+        float startScale = Time.timeScale;
         float elapsed = 0f;
 
         while (elapsed < _timeRecoveryDuration)
         {
             if (!_isPaused)
             {
+                Time.timeScale = Mathf.Lerp(startScale, 1f, elapsed / _timeRecoveryDuration);
+                Time.fixedDeltaTime = 0.02f * Time.timeScale;
                 elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(elapsed / _timeRecoveryDuration);
-                Time.timeScale = Mathf.Lerp(startScale, 1f, t);
-                Time.fixedDeltaTime = Mathf.Max(0.0001f, 0.02f * Time.timeScale);
             }
             yield return null;
         }
@@ -427,7 +417,7 @@ public class PlayerController : MonoBehaviour
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
         }
-
+        _isRestoringTime = false;
         _timeRecoveryCoroutine = null;
     }
 
@@ -443,12 +433,10 @@ public class PlayerController : MonoBehaviour
 
             while (elapsed < _tintFadeOutDuration)
             {
-                if (!_isPaused)
-                {
-                    elapsed += Time.unscaledDeltaTime;
-                    float newAlpha = Mathf.Lerp(originalAlpha, 0f, elapsed / _tintFadeOutDuration);
-                    tintImage.color = new Color(startColor.r, startColor.g, startColor.b, newAlpha);
-                }
+                float newAlpha = Mathf.Lerp(originalAlpha, 0f, elapsed / _tintFadeOutDuration);
+                tintImage.color = new Color(startColor.r, startColor.g, startColor.b, newAlpha);
+
+                elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
 
@@ -456,7 +444,6 @@ public class PlayerController : MonoBehaviour
         }
 
         _greenTintOverlay.SetActive(false);
-        _overlayFadeCoroutine = null;
     }
 
     private IEnumerator DashFovPunch()
@@ -473,22 +460,16 @@ public class PlayerController : MonoBehaviour
 
             while (elapsed < halfDuration)
             {
-                if (!_isPaused)
-                {
-                    elapsed += Time.unscaledDeltaTime;
-                    _mainCamera.orthographicSize = Mathf.Lerp(normalSize, targetSize, elapsed / halfDuration);
-                }
+                _mainCamera.orthographicSize = Mathf.Lerp(normalSize, targetSize, elapsed / halfDuration);
+                elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
 
             elapsed = 0f;
             while (elapsed < halfDuration)
             {
-                if (!_isPaused)
-                {
-                    elapsed += Time.unscaledDeltaTime;
-                    _mainCamera.orthographicSize = Mathf.Lerp(targetSize, normalSize, elapsed / halfDuration);
-                }
+                _mainCamera.orthographicSize = Mathf.Lerp(targetSize, normalSize, elapsed / halfDuration);
+                elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
 
@@ -498,22 +479,16 @@ public class PlayerController : MonoBehaviour
         {
             while (elapsed < halfDuration)
             {
-                if (!_isPaused)
-                {
-                    elapsed += Time.unscaledDeltaTime;
-                    _mainCamera.fieldOfView = Mathf.Lerp(_normalFov, _dashFovKick, elapsed / halfDuration);
-                }
+                _mainCamera.fieldOfView = Mathf.Lerp(_normalFov, _dashFovKick, elapsed / halfDuration);
+                elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
 
             elapsed = 0f;
             while (elapsed < halfDuration)
             {
-                if (!_isPaused)
-                {
-                    elapsed += Time.unscaledDeltaTime;
-                    _mainCamera.fieldOfView = Mathf.Lerp(_dashFovKick, _normalFov, elapsed / halfDuration);
-                }
+                _mainCamera.fieldOfView = Mathf.Lerp(_dashFovKick, _normalFov, elapsed / halfDuration);
+                elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
 
@@ -527,6 +502,9 @@ public class PlayerController : MonoBehaviour
 
         if (_isAiming)
         {
+            if (_mainCamera == null) _mainCamera = Camera.main;
+            if (_mainCamera == null) return;
+
             Ray ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
 
             float planeY = _muzzlePoint != null ? _muzzlePoint.position.y : transform.position.y;
@@ -538,7 +516,8 @@ public class PlayerController : MonoBehaviour
                 Vector3 toMouse = mouseWorldPos - transform.position;
                 toMouse.y = 0f;
 
-                if (toMouse.sqrMagnitude > 0.001f)
+                float dist = toMouse.magnitude;
+                if (dist > _minAimDistance)
                 {
                     Quaternion targetRot = Quaternion.LookRotation(toMouse, Vector3.up);
 
@@ -546,22 +525,23 @@ public class PlayerController : MonoBehaviour
                     {
                         Vector3 localMuzzle = transform.InverseTransformPoint(_muzzlePoint.position);
                         float lateralOffset = localMuzzle.x;
-                        float dist = toMouse.magnitude;
 
-                        if (dist > Mathf.Abs(lateralOffset) + 0.1f)
+                        if (dist > Mathf.Abs(lateralOffset) + 0.5f)
                         {
-                            float angleOffset = Mathf.Asin(Mathf.Clamp(lateralOffset / dist, -0.9f, 0.9f)) * Mathf.Rad2Deg;
+                            float angleOffset = Mathf.Asin(Mathf.Clamp(lateralOffset / dist, -0.75f, 0.75f)) * Mathf.Rad2Deg;
                             targetRot *= Quaternion.Euler(0f, -angleOffset, 0f);
                         }
                     }
 
-                    transform.rotation = targetRot;
+                    float effectiveAimTurnSpeed = _aimTurnSpeed * _externalSpeedMultiplier;
+                    float t = 1f - Mathf.Exp(-effectiveAimTurnSpeed * Time.unscaledDeltaTime);
+                    transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, t);
                 }
             }
         }
         else if (_skewedInput != Vector3.zero)
         {
-            var rot = Quaternion.LookRotation(_skewedInput, Vector3.up);
+            Quaternion rot = Quaternion.LookRotation(_skewedInput, Vector3.up);
             float effectiveTurnSpeed = _turnSpeed * _externalSpeedMultiplier;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, rot, effectiveTurnSpeed * Time.unscaledDeltaTime);
         }

@@ -124,6 +124,12 @@ public class PauseMenu : MonoBehaviour
 
     public void EndRun()
     {
+        // In Endless Mode, save progress before returning to Main Menu (unless player is already dead)
+        if (GameModeState.IsEndlessMode && !PlayerHealth.PlayerIsDead && MapGenerator.Instance != null)
+        {
+            GameModeState.SaveCurrentRun(MapGenerator.Instance.Depth, MapGenerator.Instance.Seed);
+        }
+
         IsPaused = false;
         if (_playerController != null)
         {
@@ -138,6 +144,11 @@ public class PauseMenu : MonoBehaviour
 
     public void QuitGame()
     {
+        if (GameModeState.IsEndlessMode && !PlayerHealth.PlayerIsDead && MapGenerator.Instance != null)
+        {
+            GameModeState.SaveCurrentRun(MapGenerator.Instance.Depth, MapGenerator.Instance.Seed);
+        }
+
         Application.Quit();
         Debug.Log("Quiting Game");
     }

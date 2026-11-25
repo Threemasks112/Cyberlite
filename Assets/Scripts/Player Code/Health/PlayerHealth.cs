@@ -29,6 +29,7 @@ public class PlayerHealth : MonoBehaviour
 
     private float _lastHitTime = -999f;
     private float _regenProgress; // collects fractions of a health point between frames
+    private float _secondWindInvulnUntil = -999f;
 
     /// <summary>True while health is currently coming back (the HUD uses this to colour the number).</summary>
     public bool IsRegenerating { get; private set; }
@@ -82,10 +83,20 @@ public class PlayerHealth : MonoBehaviour
     {
         IsRegenerating = false;
         if (_isDead || currentHealth >= maxHealth || _regenPerSecond <= 0f) return;
-        if (Time.time - _lastHitTime < _regenDelay) return;
+
+        StatsManager stats = StatsManager.Instance;
+        bool hasCombatMedic = stats != null && stats.HasCombatMedic;
+        float effectiveDelay = hasCombatMedic ? _regenDelay * stats.CombatMedicDelayMultiplier : _regenDelay;
+        bool outOfCombat = (Time.time - _lastHitTime) >= effectiveDelay;
+
+        // Without Combat Medic, wait out the full delay; with Combat Medic, regen slowly even in combat
+        if (!outOfCombat && !hasCombatMedic) return;
+
+        float rateMultiplier = outOfCombat ? 1f : stats.CombatMedicInCombatRate;
+        if (rateMultiplier <= 0f) return;
 
         IsRegenerating = true;
-        _regenProgress += _regenPerSecond * Time.deltaTime;
+        _regenProgress += (_regenPerSecond * rateMultiplier) * Time.deltaTime;
 
         int restored = Mathf.FloorToInt(_regenProgress);
         if (restored <= 0) return;
@@ -96,8 +107,8 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
-        // No damage while the loading screen covers the room change
-        if (_isDead || MapGenerator.IsTransitioning) return;
+        // No damage while the loading screen covers the room change or during Second Wind brief grace window
+        if (_isDead || MapGenerator.IsTransitioning || Time.time < _secondWindInvulnUntil) return;
 
         // Any hit restarts the wait before regen begins
         _lastHitTime = Time.time;
@@ -118,14 +129,36 @@ public class PlayerHealth : MonoBehaviour
 
         if (currentHealth <= 0)
         {
+            StatsManager stats = StatsManager.Instance;
+            if (stats != null && stats.HasSecondWind && !stats.SecondWindUsed)
+            {
+                stats.SecondWindUsed = true;
+                currentHealth = Mathf.Max(1, Mathf.RoundToInt(maxHealth * stats.SecondWindHealPercent));
+                _secondWindInvulnUntil = Time.time + 1.25f;
+                Debug.Log("Second Wind triggered! Restored to " + currentHealth + " HP.");
+                return;
+            }
+
             Die();
         }
+    }
+
+    public void Heal(int amount)
+    {
+        if (_isDead || amount <= 0) return;
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
     }
 
     public void AddMaxHealth(int amount)
     {
         maxHealth += amount;
         currentHealth += amount;
+    }
+
+    public void HalveMaxHealth()
+    {
+        maxHealth = Mathf.Max(1, maxHealth / 2);
+        currentHealth = Mathf.Min(currentHealth, maxHealth);
     }
 
     // Each 100 armor adds another full health bar of toughness, so armor never makes the player immune
@@ -180,6 +213,7 @@ public class PlayerHealth : MonoBehaviour
     {
         _isDead = true;
         PlayerIsDead = true;
+        GameModeState.ClearSave();
         Debug.Log("Game Over - Player died!");
 
         PlayDeathSound();
@@ -211,7 +245,7 @@ public class PlayerHealth : MonoBehaviour
         StartCoroutine(ShowDeathScreenAfterDelay());
     }
 
-    // Uses its own AudioSource, so it never cuts off or changes the settings of other sounds on the player
+    
     private void PlayDeathSound()
     {
         if (_deathSound == null) return;
@@ -223,7 +257,7 @@ public class PlayerHealth : MonoBehaviour
         source.PlayOneShot(_deathSound, _deathVolume);
     }
 
-    // Scenes without a death screen restart on their own, like they always have
+    
     private IEnumerator ShowDeathScreenAfterDelay()
     {
         yield return new WaitForSecondsRealtime(_deathRestartDelay);

@@ -28,6 +28,7 @@ public class VictoryScreen : MonoBehaviour
     public static bool IsShowing { get; private set; }
 
     private CanvasGroup panelGroup;
+    private PlayerController _playerController;
 
     public void Configure(GameObject panel, Button first)
     {
@@ -45,6 +46,8 @@ public class VictoryScreen : MonoBehaviour
             GameObject hudObj = GameObject.Find("GameUI");
             if (hudObj != null) gameHudGroup = hudObj.GetComponent<CanvasGroup>();
         }
+
+        _playerController = FindFirstObjectByType<PlayerController>();
     }
 
     private void OnEnable()
@@ -55,6 +58,11 @@ public class VictoryScreen : MonoBehaviour
     private void OnDisable()
     {
         BossAI.BossDefeated -= HandleBossDefeated;
+        IsShowing = false;
+        if (_playerController != null)
+        {
+            _playerController.SetInputLocked(false);
+        }
     }
 
     private void HandleBossDefeated()
@@ -84,6 +92,15 @@ public class VictoryScreen : MonoBehaviour
         PauseMenu pauseMenu = FindFirstObjectByType<PauseMenu>();
         if (pauseMenu != null && PauseMenu.IsPaused) pauseMenu.ResumeGame();
         if (GameMaster.Instance != null && GameMaster.Instance.levelUpScreen != null) GameMaster.Instance.levelUpScreen.SetActive(false);
+
+        if (_playerController == null)
+        {
+            _playerController = FindFirstObjectByType<PlayerController>();
+        }
+        if (_playerController != null)
+        {
+            _playerController.SetInputLocked(true);
+        }
 
         if (gameHudGroup != null)
         {
@@ -132,6 +149,11 @@ public class VictoryScreen : MonoBehaviour
 
     public void QuitGame()
     {
+        IsShowing = false;
+        if (_playerController != null)
+        {
+            _playerController.SetInputLocked(false);
+        }
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -141,13 +163,11 @@ public class VictoryScreen : MonoBehaviour
 
     private void LoadScene(string sceneName)
     {
-        if (gameHudGroup != null)
-        {
-            gameHudGroup.interactable = true;
-            gameHudGroup.blocksRaycasts = true;
-        }
-
         IsShowing = false;
+        if (_playerController != null)
+        {
+            _playerController.SetInputLocked(false);
+        }
         Time.timeScale = 1f;
         Time.fixedDeltaTime = 0.02f;
         SceneManager.LoadScene(sceneName);

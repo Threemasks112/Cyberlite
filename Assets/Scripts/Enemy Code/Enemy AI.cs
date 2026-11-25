@@ -11,6 +11,7 @@ public class EnemyAI : MonoBehaviour
     public GameObject Upgradeshard;
 
     public int health = 100;
+    [HideInInspector] public int maxHealth = 100;
     public int attackDamage = 10;
 
     [Header("Movement Speeds")]
@@ -50,6 +51,20 @@ public class EnemyAI : MonoBehaviour
 
     private void Awake()
     {
+        StatsManager stats = StatsManager.Instance;
+        if (stats != null && GameModeState.IsEndlessMode)
+        {
+            health = Mathf.Max(1, Mathf.RoundToInt(health * stats.GetEnemyHealthMultiplier()));
+            attackDamage = Mathf.Max(1, Mathf.RoundToInt(attackDamage * stats.GetEnemyDamageMultiplier()));
+
+            float speedMult = stats.GetEnemySpeedMultiplier();
+            walkSpeed *= speedMult;
+            runSpeed *= speedMult;
+            lungeSpeed *= speedMult;
+        }
+
+        maxHealth = Mathf.Max(1, health);
+
         if (player == null)
         {
             GameObject playerObj = GameObject.Find("Player");
@@ -83,7 +98,6 @@ public class EnemyAI : MonoBehaviour
     {
         if (isDead || player == null) return;
 
-        // Immediately stop chasing, lunging, and attacking once the player dies
         if (_playerHealth != null && _playerHealth.IsDead)
         {
             StopOnPlayerDeath();
@@ -97,8 +111,9 @@ public class EnemyAI : MonoBehaviour
         enemyPos.y = 0;
         playerPos.y = 0;
 
-        playerInSightRange = Vector3.Distance(enemyPos, playerPos) <= sightRange;
-        playerInAttackRange = Vector3.Distance(enemyPos, playerPos) <= attackRange;
+        float flatDistance = Vector3.Distance(enemyPos, playerPos);
+        playerInSightRange = flatDistance <= sightRange;
+        playerInAttackRange = flatDistance <= attackRange;
 
         if (!playerInSightRange && !playerInAttackRange) Patroling();
         if (playerInSightRange && !playerInAttackRange) ChasePlayer();
@@ -129,6 +144,8 @@ public class EnemyAI : MonoBehaviour
 
     private void Patroling()
     {
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh) return;
+
         if (isIdling)
         {
             agent.isStopped = true;
@@ -152,16 +169,16 @@ public class EnemyAI : MonoBehaviour
         agent.isStopped = false;
         agent.speed = walkSpeed;
 
-        if (animator != null)
-        {
-            animator.ResetTrigger("Attack");
-            animator.SetFloat("Speed", walkSpeed);
-        }
-
         if (!walkPointSet) SearchWalkPoint();
 
         if (walkPointSet)
             agent.SetDestination(walkPoint);
+
+        if (animator != null)
+        {
+            animator.ResetTrigger("Attack");
+            animator.SetFloat("Speed", agent.velocity.magnitude);
+        }
 
         Vector3 distanceToWalkPoint = transform.position - walkPoint;
 
@@ -178,29 +195,63 @@ public class EnemyAI : MonoBehaviour
         float randomZ = Random.Range(-walkPointRange, walkPointRange);
         float randomX = Random.Range(-walkPointRange, walkPointRange);
 
-        walkPoint = new Vector3(transform.position.x + randomX, transform.position.y, transform.position.z + randomZ);
+        Vector3 candidate = new Vector3(transform.position.x + randomX, transform.position.y, transform.position.z + randomZ);
 
-        if (Physics.Raycast(walkPoint, -transform.up, 2f, whatIsGround))
+        if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+        {
+            walkPoint = hit.position;
             walkPointSet = true;
+        }
     }
 
     private void ChasePlayer()
     {
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh) return;
+
         isIdling = false;
         agent.isStopped = false;
         agent.speed = runSpeed;
 
+        // Sample nearest reachable NavMesh point if player is standing tight against a console/stage edge
+        Vector3 destination = player.position;
+        if (NavMesh.SamplePosition(player.position, out NavMeshHit navHit, 4.0f, NavMesh.AllAreas))
+        {
+            destination = navHit.position;
+        }
+
+        agent.SetDestination(destination);
+
+        // If the agent has reached the closest NavMesh ledge next to the player, stop running in place and face/attack
+        bool blockedAtLedge = !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.25f && agent.velocity.sqrMagnitude < 0.05f;
+        if (blockedAtLedge)
+        {
+            Vector3 lookTarget = new Vector3(player.position.x, transform.position.y, player.position.z);
+            transform.LookAt(lookTarget);
+
+            if (animator != null)
+            {
+                animator.ResetTrigger("Attack");
+                animator.SetFloat("Speed", 0f);
+            }
+
+            if (Vector3.Distance(new Vector3(transform.position.x, 0f, transform.position.z), new Vector3(player.position.x, 0f, player.position.z)) <= attackRange + 0.8f)
+            {
+                AttackPlayer();
+            }
+            return;
+        }
+
         if (animator != null)
         {
             animator.ResetTrigger("Attack");
-            animator.SetFloat("Speed", runSpeed);
+            animator.SetFloat("Speed", agent.velocity.magnitude);
         }
-
-        agent.SetDestination(player.position);
     }
 
     private void AttackPlayer()
     {
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh) return;
+
         isIdling = false;
 
         Vector3 lookTarget = new Vector3(player.position.x, transform.position.y, player.position.z);
@@ -230,8 +281,11 @@ public class EnemyAI : MonoBehaviour
     {
         if (isDead) return;
 
-        agent.isStopped = true;
-        agent.velocity = Vector3.zero;
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+        }
 
         if (animator != null)
         {
@@ -331,6 +385,17 @@ public class EnemyAI : MonoBehaviour
         if (Upgradeshard != null)
         {
             Instantiate(Upgradeshard, transform.position, Upgradeshard.transform.rotation);
+
+            StatsManager stats = StatsManager.Instance;
+            float bonusChance = 0f;
+            if (stats != null && stats.HasScavenger) bonusChance += stats.ScavengerExtraShardChance;
+            if (GameModeState.IsEndlessMode && GameModeState.ActiveModifier == LoopModifierType.RichShards) bonusChance += 0.35f;
+
+            if (bonusChance > 0f && Random.value < bonusChance)
+            {
+                Vector3 offset = new Vector3(Random.Range(-0.7f, 0.7f), 0f, Random.Range(-0.7f, 0.7f));
+                Instantiate(Upgradeshard, transform.position + offset, Upgradeshard.transform.rotation);
+            }
         }
 
         Destroy(gameObject, _deathDestroyDelay);

@@ -18,7 +18,6 @@ public class GameMaster : MonoBehaviour
     [Header("Level Up logic and enemy tracker")]
     public static GameMaster Instance;
 
-    
     public static event System.Action RoomCleared;
     public int enemyAlive = 0;
     public int enemiesKilled = 0;
@@ -28,7 +27,7 @@ public class GameMaster : MonoBehaviour
 
     private void Awake()
     {
-        Instance = this; // Cleaned up duplicate line
+        Instance = this;
     }
 
     void Start()
@@ -45,11 +44,16 @@ public class GameMaster : MonoBehaviour
     public void RegisterDeadEnemy()
     {
         enemyAlive--;
-        enemiesKilled++; // Increment kill count tracking
+        enemiesKilled++;
+
+        if (StatsManager.Instance != null)
+        {
+            StatsManager.Instance.TriggerOnEnemyKilled();
+        }
 
         if (enemyAlive <= 0)
         {
-            enemyAlive = 0; // Guard against negative counts
+            enemyAlive = 0;
 
             OpenDoors();
             RoomCleared?.Invoke();
@@ -58,7 +62,7 @@ public class GameMaster : MonoBehaviour
 
     public void AddXP(int amount)
     {
-        currentXP += amount; // Cleaned up duplicate line
+        currentXP += amount;
 
         Debug.Log("XP: " + currentXP + "/" + experienceForLevelUp);
 
@@ -102,7 +106,7 @@ public class GameMaster : MonoBehaviour
         }
     }
 
-    public void SpawnTriggerDeactive() // Made public so triggers can call it
+    public void SpawnTriggerDeactive()
     {
         foreach (GameObject trigger in spawnTriggers)
         {

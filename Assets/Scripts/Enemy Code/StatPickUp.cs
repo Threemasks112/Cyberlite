@@ -34,6 +34,18 @@ public class StatPickUp : MonoBehaviour
     private Vector3 _lastCircleCenter;
     private bool _hasCircleCenter;
 
+    public static void ClearAllPickups()
+    {
+        StatPickUp[] pickups = FindObjectsByType<StatPickUp>(FindObjectsSortMode.None);
+        for (int i = 0; i < pickups.Length; i++)
+        {
+            if (pickups[i] != null)
+            {
+                Destroy(pickups[i].gameObject);
+            }
+        }
+    }
+
     private void Awake()
     {
         if (_visualTransform == null)
@@ -233,22 +245,11 @@ public class StatPickUp : MonoBehaviour
         {
             if (GameMaster.Instance != null)
             {
-                GameMaster.Instance.AddXP(levelUpValue);
+                int bonusXp = (GameModeState.IsEndlessMode && GameModeState.ActiveModifier == LoopModifierType.OverclockedEnemies) ? 1 : 0;
+                GameMaster.Instance.AddXP(levelUpValue + bonusXp);
             }
 
             Destroy(gameObject);
-        }
-    }
-
-    public static void ClearAllPickups()
-    {
-        StatPickUp[] pickups = FindObjectsByType<StatPickUp>(FindObjectsSortMode.None);
-        for (int i = 0; i < pickups.Length; i++)
-        {
-            if (pickups[i] != null)
-            {
-                Destroy(pickups[i].gameObject);
-            }
         }
     }
 

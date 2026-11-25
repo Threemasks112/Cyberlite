@@ -8,7 +8,8 @@ public enum CyberUpgradeCategory
     Offense,
     Weapon,
     Mobility,
-    Defense
+    Defense,
+    Perk
 }
 
 // Everything one card needs to show for an upgrade.
@@ -54,6 +55,7 @@ public class CyberUpgradeCard : MonoBehaviour, IPointerEnterHandler, ISelectHand
     private static readonly Color WeaponColor = new Color(0.133f, 0.902f, 1f);
     private static readonly Color MobilityColor = new Color(0.361f, 1f, 0.541f);
     private static readonly Color DefenseColor = new Color(1f, 0.722f, 0.227f);
+    private static readonly Color PerkColor = new Color(0.753f, 0.341f, 1f);
     private static readonly Color BrightText = new Color(0.902f, 0.984f, 1f);
     private static readonly Color DarkText = new Color(0.027f, 0.039f, 0.071f);
 
@@ -64,6 +66,7 @@ public class CyberUpgradeCard : MonoBehaviour, IPointerEnterHandler, ISelectHand
     private CanvasGroup canvasGroup;
     private RectTransform rectTransform;
     private Vector2 restPosition;
+    private bool hasRestPosition;
     private Color accent = WeaponColor;
     private bool isSelected;
     private float amount;
@@ -77,16 +80,28 @@ public class CyberUpgradeCard : MonoBehaviour, IPointerEnterHandler, ISelectHand
 
     public void Show(CyberUpgradeInfo info)
     {
+        gameObject.SetActive(true);
         accent = ColorFor(info.Category);
         string accentHex = ColorUtility.ToHtmlStringRGB(accent);
 
         parts.category.text = info.Category.ToString().ToUpperInvariant();
         parts.category.color = accent;
+
+        parts.effect.enableAutoSizing = true;
+        parts.effect.fontSizeMin = 24f;
+        parts.effect.fontSizeMax = 54f;
+        parts.effect.textWrappingMode = TextWrappingModes.NoWrap;
         parts.effect.text = info.Effect;
         parts.effect.color = accent;
+
         parts.title.text = info.Title;
         parts.description.text = info.Description;
         parts.statName.text = info.StatName;
+
+        parts.statValue.enableAutoSizing = true;
+        parts.statValue.fontSizeMin = 14f;
+        parts.statValue.fontSizeMax = 22f;
+        parts.statValue.textWrappingMode = TextWrappingModes.NoWrap;
         parts.statValue.text = info.Current + "  >  <color=#" + accentHex + ">" + info.Next + "</color>";
 
         parts.topBar.color = accent;
@@ -99,6 +114,11 @@ public class CyberUpgradeCard : MonoBehaviour, IPointerEnterHandler, ISelectHand
         Apply();
     }
 
+    public void HideSlot()
+    {
+        gameObject.SetActive(false);
+    }
+
     private static Color ColorFor(CyberUpgradeCategory category)
     {
         switch (category)
@@ -106,6 +126,7 @@ public class CyberUpgradeCard : MonoBehaviour, IPointerEnterHandler, ISelectHand
             case CyberUpgradeCategory.Offense: return OffenseColor;
             case CyberUpgradeCategory.Mobility: return MobilityColor;
             case CyberUpgradeCategory.Defense: return DefenseColor;
+            case CyberUpgradeCategory.Perk: return PerkColor;
             default: return WeaponColor;
         }
     }
@@ -115,11 +136,22 @@ public class CyberUpgradeCard : MonoBehaviour, IPointerEnterHandler, ISelectHand
         button = GetComponent<Button>();
         canvasGroup = GetComponent<CanvasGroup>();
         rectTransform = (RectTransform)transform;
-        restPosition = rectTransform.anchoredPosition;
+        if (!hasRestPosition)
+        {
+            restPosition = rectTransform.anchoredPosition;
+            hasRestPosition = true;
+        }
     }
 
     private void OnEnable()
     {
+        if (rectTransform == null) rectTransform = (RectTransform)transform;
+        if (!hasRestPosition)
+        {
+            restPosition = rectTransform.anchoredPosition;
+            hasRestPosition = true;
+        }
+
         isSelected = false;
         amount = 0f;
         revealTime = 0f;
@@ -128,8 +160,10 @@ public class CyberUpgradeCard : MonoBehaviour, IPointerEnterHandler, ISelectHand
 
     private void OnDisable()
     {
-        rectTransform.anchoredPosition = restPosition;
-        canvasGroup.alpha = 1f;
+        if (rectTransform != null && hasRestPosition)
+            rectTransform.anchoredPosition = restPosition;
+        if (canvasGroup != null)
+            canvasGroup.alpha = 1f;
     }
 
     private void Update()
@@ -141,6 +175,8 @@ public class CyberUpgradeCard : MonoBehaviour, IPointerEnterHandler, ISelectHand
 
     private void Apply()
     {
+        if (rectTransform == null || canvasGroup == null) return;
+
         float selected = 1f - (1f - amount) * (1f - amount);
         float t = Mathf.Clamp01((revealTime - revealDelay) / RevealLength);
         float reveal = 1f - (1f - t) * (1f - t) * (1f - t);
@@ -158,7 +194,7 @@ public class CyberUpgradeCard : MonoBehaviour, IPointerEnterHandler, ISelectHand
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (button.IsInteractable()) button.Select();
+        if (button != null && button.IsInteractable()) button.Select();
     }
 
     public void OnSelect(BaseEventData eventData)

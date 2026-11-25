@@ -258,7 +258,7 @@ Transform:
   m_GameObject: {fileID: 648655904492623937}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.84, y: 1.0744131, z: 7.42}
+  m_LocalPosition: {x: 0.84, y: 1.8, z: 7.91}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -796,6 +796,7 @@ MonoBehaviour:
   - {fileID: 3910943602085464065}
   - {fileID: 294154568671672454}
   enemyPerSpawn: 1
+  maxEnemiesPerSpawn: 4
   minSpawnDelay: 0.2
   maxSpawnDelay: 0.8
 --- !u!1 &3634725028340389560
@@ -2114,6 +2115,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: c38e8c7fe11c52247bd7fec8274dcb0b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c38e8c7fe11c52247bd7fec8274dcb0b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c38e8c7fe11c52247bd7fec8274dcb0b, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c38e8c7fe11c52247bd7fec8274dcb0b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 38.059155
       objectReference: {fileID: 0}
@@ -2481,7 +2494,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 11a2aba9e7b2f1d449f23b7b1244050f, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 4f50f932b3af62443a28dc943b33fe31, type: 2}
   m_BuildHeightMesh: 0
 --- !u!114 &2182447292392373694
 MonoBehaviour:

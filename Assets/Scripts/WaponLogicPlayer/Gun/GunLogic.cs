@@ -11,6 +11,7 @@ public class GunLogic : MonoBehaviour
     private int currentAmmo;
     private bool isReloading;
     private float reloadFinishTime;
+    private int shotsFiredCount;
 
     public int CurrentAmmo => currentAmmo;
     public int MagazineSize => magazineSize;
@@ -90,6 +91,16 @@ public class GunLogic : MonoBehaviour
         }
     }
 
+    // Called by PlayerController when Phase Dash perk is active
+    public void RefillAmmoFromDash(int amount)
+    {
+        if (amount <= 0) return;
+
+        SyncMagazineSize();
+        isReloading = false;
+        currentAmmo = Mathf.Clamp(currentAmmo + amount, 1, magazineSize);
+    }
+
     void StartReload()
     {
         isReloading = true;
@@ -120,7 +131,13 @@ public class GunLogic : MonoBehaviour
 
     float GetFireRate()
     {
-        return StatsManager.Instance != null ? Mathf.Max(0.01f, StatsManager.Instance.FireRate) : 1f;
+        StatsManager stats = StatsManager.Instance;
+        float baseRate = stats != null ? Mathf.Max(0.01f, stats.FireRate) : 1f;
+        if (stats != null && stats.IsAdrenalineActive)
+        {
+            baseRate = Mathf.Max(0.05f, baseRate * stats.AdrenalineFireRateMultiplier);
+        }
+        return baseRate;
     }
 
     float GetReloadTime()
@@ -130,6 +147,8 @@ public class GunLogic : MonoBehaviour
 
     void Shoot()
     {
+        shotsFiredCount++;
+
         Vector3 flatForward = Vector3.ProjectOnPlane(muzzlePoint.forward, Vector3.up);
         if (flatForward.sqrMagnitude < 0.001f)
         {
@@ -137,7 +156,22 @@ public class GunLogic : MonoBehaviour
         }
 
         Quaternion flatRotation = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
-        Instantiate(bulletPrefab, muzzlePoint.position, flatRotation);
+        GameObject bulletObj = Instantiate(bulletPrefab, muzzlePoint.position, flatRotation);
+
+        Bullet bullet = bulletObj.GetComponent<Bullet>();
+        if (bullet != null && StatsManager.Instance != null)
+        {
+            StatsManager stats = StatsManager.Instance;
+            bool isLastRound = stats.HasLastRound && currentAmmo == 1;
+            int step = Mathf.Max(1, stats.OverchargeEveryNShots);
+            bool isOvercharged = stats.HasOvercharge && (shotsFiredCount % step == 0);
+
+            float damageMult = 1f;
+            if (isLastRound) damageMult *= stats.LastRoundDamageMultiplier;
+            if (isOvercharged) damageMult *= stats.OverchargeDamageMultiplier;
+
+            bullet.ConfigureShot(isLastRound, damageMult);
+        }
 
         if (shootSound != null)
         {
