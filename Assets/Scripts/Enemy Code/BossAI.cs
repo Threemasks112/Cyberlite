@@ -6,80 +6,63 @@ using UnityEngine.UI;
 [RequireComponent(typeof(NavMeshAgent))]
 public class BossAI : MonoBehaviour
 {
-    // The victory screen listens for this
     public static event System.Action BossDefeated;
 
-    public enum BossState { Idle, Chasing, Attacking, Charging, Leaping, Sandevistan, Dead }
+    public enum BossState { Idle, Chasing, Charging, Leaping, Sandevistan, Dead }
 
     [Header("References")]
     public NavMeshAgent agent;
     public Transform player;
     public Animator animator;
+    [SerializeField] private LayerMask _groundLayer = ~0;
 
     [Header("Health & Phase 2")]
     public int maxHealth = 1200;
     public int currentHealth;
     [Range(0.1f, 0.9f)] public float phase2HealthPercent = 0.5f;
-    private bool _isPhase2;
+    private bool _isPhase2 = false;
 
-    [Header("Movement & Ranges")]
-    public float walkSpeed = 3.8f;
-    public float chargeSpeed = 16.0f;
-    public float closeRange = 3.8f;
-    public float chargeMinRange = 4.2f;
-    public float chargeMaxRange = 10.5f;
-    public float jumpMinRange = 6.0f;
+    [Header("Movement Speeds")]
+    public float walkSpeed = 4.2f;
+    public float runSpeed = 7.2f;
+    public float chargeSpeed = 18f;
 
-    [Header("Special Ability Global Recovery")]
-    [Tooltip("Minimum seconds after any special attack where the Boss walks and uses close melee.")]
-    public float specialRecoveryCooldown = 2.5f;
+    [Header("Distance Thresholds")]
+    public float chargeMaxRange = 13f;
+    public float jumpMinRange = 7.5f;
 
-    [Header("Close Melee")]
-    public int meleeDamage = 20;
-    public float meleeRadius = 3.6f;
-    public float meleeKnockback = 10f;
-    public float meleeCooldown = 1.6f;
-
-    [Header("Bull-Rush Charge")]
+    [Header("Bull-Rush Charge (Sandevistan Launch)")]
     public int chargeDamage = 25;
-    public float chargeTelegraphTime = 0.85f;
-    public float chargeDuration = 0.75f;
-    public float chargeHitRadius = 2.0f;
-    public float chargeKnockback = 7.5f;
-    public float chargeCooldown = 6.5f;
-    [Range(0.1f, 1f)] public float chargeTimeScale = 0.35f;
-    public float chargeTimeRecoveryDuration = 0.25f;
+    public float chargeTelegraphTime = 0.7f;
+    public float chargeDuration = 0.7f;
+    public float chargeHitRadius = 2.1f;
+    public float chargeKnockbackDistance = 7.5f;
+    public float chargeTimeScale = 0.35f;
+    public float chargeCooldown = 4.2f;
 
-    [Header("Leap Slam")]
+    [Header("Jump Slam AoE")]
     public int slamDamage = 30;
-    public float slamRadius = 5.0f;
-    public float jumpDuration = 0.95f;
-    [Tooltip("Exact length in seconds of your trimmed JumpAttack animation clip.")]
-    public float jumpClipLength = 2.0f;
+    public float slamAoERadius = 5.0f;
+    public float jumpDuration = 0.9f;
     public float jumpArcHeight = 5.5f;
+    public float jumpAnimSpeed = 1f;
     public float jumpCooldown = 5.5f;
-    public float postLandTurnDuration = 0.35f;
 
     [Header("Boss Sandevistan")]
-    public float sandyStalkDuration = 2.2f;
-    public float sandyDodgeWindow = 1.6f;
-    public float sandySlowMultiplier = 0.5f;
+    public float sandyStalkDuration = 2.0f;
+    public float sandyDodgeWindow = 1.45f;
+    public float sandyPlayerSlowMultiplier = 0.5f;
     public int sandyFinisherDamage = 35;
     public float sandyFinisherRadius = 5.2f;
-    public float sandyCooldown = 14.0f;
-    [Tooltip("Optional: leave blank to auto-find BossSandyTintOverlay under SandevistanCanvas at runtime.")]
+    public float sandyCooldown = 9.5f;
+    [SerializeField] private string _tintOverlayObjectName = "BossSandyTintOverlay";
     [SerializeField] private GameObject _bossSandyScreenTint;
-    [SerializeField] private string _sandyTintOverlayName = "BossSandyTintOverlay";
-    [SerializeField] private float _sandyTintMaxAlpha = 0.35f;
-    [SerializeField] private float _sandyTintFadeOut = 0.35f;
-    [ColorUsage(true, true)]
-    [SerializeField] private Color _sandyBodyGlowColor = new Color(2.5f, 0.08f, 0.25f, 1f);
 
     [Header("Visuals, Telegraphs & Void Material")]
-    [Tooltip("Set this to your Ground/Floor layer so telegraphs ignore Boss and Player colliders.")]
-    [SerializeField] private LayerMask _groundLayer = ~0;
     [ColorUsage(true, true)]
     [SerializeField] private Color _hitFlashColor = new Color(3f, 0.15f, 0.15f, 1f);
+    [ColorUsage(true, true)]
+    [SerializeField] private Color _sandyBodyGlowColor = new Color(2.4f, 0.25f, 3.2f, 1f);
     [ColorUsage(true, true)]
     [SerializeField] private Color _telegraphColor = new Color(4f, 0.25f, 0.05f, 1f);
     [SerializeField] private Material _telegraphRingMaterial;
@@ -88,119 +71,82 @@ public class BossAI : MonoBehaviour
     private BossState _state = BossState.Idle;
     private PlayerHealth _playerHealth;
     private PlayerController _playerController;
-    private Rigidbody _playerRb;
     private CharacterController _playerCC;
-    private DashGhost _dashGhost;
 
-    private float _spawnHeightOffset;
-    private float _meleeTimer;
-    private float _chargeTimer = 3.0f;
-    private float _jumpTimer = 1.5f;
-    private float _sandyTimer = 7.0f;
-    private float _globalSpecialTimer = 0f;
+    private float _chargeTimer;
+    private float _jumpTimer;
+    private float _sandyTimer;
 
     private Renderer[] _renderers;
     private MaterialPropertyBlock _propBlock;
     private Coroutine _flashRoutine;
-    private Coroutine _sandyTintFadeRoutine;
-    private Coroutine _timeRecoveryRoutine;
-    private bool _isSandyGlowing;
-    private bool _isSandyTintActive;
+    private GameObject _activeTelegraph;
+    private bool _chargeHitDealt;
+    private bool _registeredWithGM;
+    private bool _isBossTintActive;
 
     private void Awake()
     {
-        StatsManager stats = StatsManager.Instance;
-        if (stats != null && GameModeState.IsEndlessMode)
-        {
-            maxHealth = Mathf.Max(1, Mathf.RoundToInt(maxHealth * stats.GetEnemyHealthMultiplier()));
-
-            float dmgMult = stats.GetEnemyDamageMultiplier();
-            meleeDamage = Mathf.Max(1, Mathf.RoundToInt(meleeDamage * dmgMult));
-            chargeDamage = Mathf.Max(1, Mathf.RoundToInt(chargeDamage * dmgMult));
-            slamDamage = Mathf.Max(1, Mathf.RoundToInt(slamDamage * dmgMult));
-            sandyFinisherDamage = Mathf.Max(1, Mathf.RoundToInt(sandyFinisherDamage * dmgMult));
-
-            float spdMult = stats.GetEnemySpeedMultiplier();
-            walkSpeed *= spdMult;
-            chargeSpeed *= spdMult;
-        }
-
         currentHealth = maxHealth;
 
         if (agent == null) agent = GetComponent<NavMeshAgent>();
         if (animator == null) animator = GetComponentInChildren<Animator>();
-        _dashGhost = GetComponent<DashGhost>();
-
-        if (agent != null)
-        {
-            agent.updatePosition = false;
-            agent.updateRotation = false;
-            if (agent.stoppingDistance < 2.2f)
-                agent.stoppingDistance = 2.6f;
-
-            _spawnHeightOffset = transform.position.y - agent.nextPosition.y;
-        }
 
         ResolvePlayerAndTint();
 
         _renderers = GetComponentsInChildren<Renderer>();
         _propBlock = new MaterialPropertyBlock();
+
+        _chargeTimer = 1.2f;
+        _jumpTimer = 2.5f;
+        _sandyTimer = 4.5f;
     }
 
-    private void ResolvePlayerAndTint()
+    private void Start()
     {
-        if (player == null)
+        ResolvePlayerAndTint();
+        SetBossTintActive(false);
+
+        if (GameModeState.IsEndlessMode)
         {
-            GameObject p = GameObject.Find("Player");
-            if (p == null) p = GameObject.FindGameObjectWithTag("Player");
-            if (p != null) player = p.transform;
+            float hpMult = StatsManager.Instance != null
+                ? StatsManager.Instance.GetEnemyHealthMultiplier()
+                : 1f + (Mathf.Max(1, GameModeState.LoopCount) - 1) * 0.40f;
+            maxHealth = Mathf.RoundToInt(maxHealth * hpMult);
+            currentHealth = maxHealth;
         }
 
-        if (player != null)
+        if (GameMaster.Instance != null && !_registeredWithGM)
         {
-            if (_playerHealth == null) _playerHealth = player.GetComponent<PlayerHealth>();
-            if (_playerController == null) _playerController = player.GetComponent<PlayerController>();
-            if (_playerRb == null) _playerRb = player.GetComponent<Rigidbody>();
-            if (_playerCC == null) _playerCC = player.GetComponent<CharacterController>();
+            GameMaster.Instance.RegisterEnemy();
+            _registeredWithGM = true;
         }
+    }
 
-        if (_bossSandyScreenTint == null && !string.IsNullOrEmpty(_sandyTintOverlayName))
-        {
-            GameObject canvasObj = GameObject.Find("SandevistanCanvas");
-            if (canvasObj != null)
-            {
-                Transform child = canvasObj.transform.Find(_sandyTintOverlayName);
-                if (child != null) _bossSandyScreenTint = child.gameObject;
-            }
+    private void OnDisable()
+    {
+        CleanupBossEffects();
+    }
 
-            if (_bossSandyScreenTint == null)
-            {
-                _bossSandyScreenTint = GameObject.Find(_sandyTintOverlayName);
-            }
-        }
-
-        if (_bossSandyScreenTint != null)
-        {
-            Image img = _bossSandyScreenTint.GetComponent<Image>();
-            if (img != null) img.raycastTarget = false;
-        }
+    private void OnDestroy()
+    {
+        ClearActiveTelegraph();
+        CleanupBossEffects();
     }
 
     private void Update()
     {
         if (_state == BossState.Dead) return;
 
-        // Keep boss tint hidden while paused so it never sits over the pause menu
-        if (Time.timeScale <= 0.001f)
+        // Keep BossSandyTintOverlay hidden while paused so it never tints the pause menu
+        if (Time.timeScale <= 0.001f || PauseMenu.IsPaused)
         {
             if (_bossSandyScreenTint != null && _bossSandyScreenTint.activeSelf)
-            {
                 _bossSandyScreenTint.SetActive(false);
-            }
             return;
         }
 
-        if (_isSandyTintActive && _bossSandyScreenTint != null && !_bossSandyScreenTint.activeSelf)
+        if (_isBossTintActive && _bossSandyScreenTint != null && !_bossSandyScreenTint.activeSelf)
         {
             _bossSandyScreenTint.SetActive(true);
         }
@@ -211,236 +157,212 @@ public class BossAI : MonoBehaviour
             if (player == null) return;
         }
 
-        if (_state == BossState.Chasing && agent != null && agent.enabled)
-        {
-            Vector3 nextPos = agent.nextPosition;
-            nextPos.y += _spawnHeightOffset;
-            transform.position = nextPos;
-        }
-
         if (_playerHealth != null && _playerHealth.IsDead)
         {
             StopAllActions();
             return;
         }
 
-        float cdRate = _isPhase2 ? 1.35f : 1f;
-        if (_meleeTimer > 0f) _meleeTimer -= Time.deltaTime * cdRate;
+        float cdRate = _isPhase2 ? 1.4f : 1f;
         if (_chargeTimer > 0f) _chargeTimer -= Time.deltaTime * cdRate;
         if (_jumpTimer > 0f) _jumpTimer -= Time.deltaTime * cdRate;
         if (_sandyTimer > 0f) _sandyTimer -= Time.deltaTime * cdRate;
-        if (_globalSpecialTimer > 0f) _globalSpecialTimer -= Time.deltaTime;
 
         if (_state != BossState.Chasing && _state != BossState.Idle) return;
 
         float dist = FlatDistance(transform.position, player.position);
 
-        if (_globalSpecialTimer <= 0f)
+        // Priority 1: Boss Sandevistan
+        if (_sandyTimer <= 0f && dist <= 13.5f)
         {
-            if (_sandyTimer <= 0f && dist <= 13f)
-            {
-                StartCoroutine(SandevistanRoutine());
-                return;
-            }
-
-            if (_jumpTimer <= 0f && dist >= jumpMinRange)
-            {
-                StartCoroutine(JumpSlamRoutine());
-                return;
-            }
-
-            if (_chargeTimer <= 0f && dist >= chargeMinRange && dist <= chargeMaxRange)
-            {
-                StartCoroutine(BullRushChargeRoutine());
-                return;
-            }
-        }
-
-        if (dist <= closeRange)
-        {
-            if (_meleeTimer <= 0f)
-                StartCoroutine(CloseMeleeRoutine());
-            else
-            {
-                HaltAgent();
-                FaceTarget(player.position, 10f);
-            }
+            StartCoroutine(SandevistanRoutine());
             return;
         }
 
-        ChasePlayer();
+        // Priority 2: Seismic Leap Slam AoE
+        if (_jumpTimer <= 0f && (dist >= jumpMinRange || (dist < 4.0f && _chargeTimer > 0f)))
+        {
+            StartCoroutine(JumpSlamRoutine());
+            return;
+        }
+
+        // Priority 3: Bull-Rush Charge
+        if (_chargeTimer <= 0f && dist <= chargeMaxRange)
+        {
+            StartCoroutine(BullRushChargeRoutine());
+            return;
+        }
+
+        ChasePlayer(dist);
     }
 
-    private void ChasePlayer()
+    private void ResolvePlayerAndTint()
+    {
+        if (player == null)
+        {
+            GameObject p = GameObject.FindGameObjectWithTag("Player");
+            if (p != null) player = p.transform;
+        }
+
+        if (player != null)
+        {
+            if (_playerHealth == null) _playerHealth = player.GetComponent<PlayerHealth>();
+            if (_playerController == null) _playerController = player.GetComponent<PlayerController>();
+            if (_playerCC == null) _playerCC = player.GetComponent<CharacterController>();
+        }
+
+        if (_bossSandyScreenTint == null)
+        {
+            // 1. Exact name match (including inactive objects)
+            foreach (Image img in FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!string.IsNullOrEmpty(_tintOverlayObjectName) &&
+                    string.Equals(img.gameObject.name, _tintOverlayObjectName, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    _bossSandyScreenTint = img.gameObject;
+                    break;
+                }
+            }
+
+            // 2. Fallback: any UI Image with both "Boss" and "Tint" in its name
+            if (_bossSandyScreenTint == null)
+            {
+                foreach (Image img in FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    string n = img.gameObject.name;
+                    if (n.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0 &&
+                        n.IndexOf("Tint", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        _bossSandyScreenTint = img.gameObject;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (_bossSandyScreenTint != null)
+        {
+            Image tintImg = _bossSandyScreenTint.GetComponent<Image>();
+            if (tintImg != null)
+            {
+                tintImg.raycastTarget = false;
+                if (tintImg.color.a <= 0.01f)
+                {
+                    Color c = tintImg.color;
+                    c.a = 0.38f;
+                    tintImg.color = c;
+                }
+            }
+        }
+        else
+        {
+            Debug.LogWarning($"BossAI: Could not find '{_tintOverlayObjectName}' in the scene.");
+        }
+    }
+
+    private void ChasePlayer(float dist)
     {
         _state = BossState.Chasing;
-        if (agent == null || !agent.enabled || !agent.isOnNavMesh) return;
-
-        agent.isStopped = false;
-        float speed = _isPhase2 ? walkSpeed * 1.25f : walkSpeed;
-        agent.speed = speed;
-        agent.SetDestination(player.position);
-
-        Vector3 steerTarget = agent.hasPath ? agent.steeringTarget : player.position;
-        FaceTarget(steerTarget, 8f);
-        SetMoveAnim(Mathf.Max(agent.velocity.magnitude, speed));
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = false;
+            float targetSpeed = dist > 5.5f ? runSpeed : walkSpeed;
+            if (_isPhase2) targetSpeed *= 1.25f;
+            agent.speed = targetSpeed;
+            agent.SetDestination(player.position);
+            SetMoveAnim(targetSpeed);
+        }
     }
 
-    // ---------------------------------------------------------
-    // 1. CLOSE MELEE (PUNCH / SWIPE)
-    // ---------------------------------------------------------
-    private IEnumerator CloseMeleeRoutine()
-    {
-        _state = BossState.Attacking;
-        _meleeTimer = meleeCooldown;
-        HaltAgent();
-
-        bool heavySwipe = Random.value > 0.45f;
-
-        float t = 0f;
-        while (t < 0.14f && _state != BossState.Dead)
-        {
-            FaceTarget(player.position, 14f);
-            t += Time.deltaTime;
-            yield return null;
-        }
-
-        TriggerAnim(heavySwipe ? "Swipe" : "Punch");
-        yield return new WaitForSeconds(0.45f);
-
-        if (_state != BossState.Dead && FlatDistance(transform.position, player.position) <= meleeRadius)
-        {
-            DealDamage(meleeDamage);
-            if (heavySwipe)
-                ApplyKnockback((player.position - transform.position).normalized, meleeKnockback);
-        }
-
-        yield return new WaitForSeconds(0.45f);
-        FinishAbility(false);
-    }
-
-    // ---------------------------------------------------------
-    // 2. MID-RANGE DASH CHARGE (SANDEVISTAN TINT & SLOW ON LAUNCH)
-    // ---------------------------------------------------------
+    // =========================================================
+    // 1. BULL-RUSH CHARGE (DASH STYLE + PURPLE TINT ON LAUNCH)
+    // =========================================================
     private IEnumerator BullRushChargeRoutine()
     {
         _state = BossState.Charging;
         _chargeTimer = chargeCooldown;
+        _chargeHitDealt = false;
         HaltAgent();
 
-        TriggerAnim("Roar");
+        if (animator != null) animator.SetTrigger("Roar");
 
-        Vector3 dir = player.position - transform.position;
-        dir.y = 0f;
-        dir = dir.sqrMagnitude > 0.001f ? dir.normalized : transform.forward;
+        Vector3 chargeDir = player.position - transform.position;
+        chargeDir.y = 0f;
+        if (chargeDir.sqrMagnitude < 0.001f) chargeDir = transform.forward;
+        chargeDir.Normalize();
+        transform.rotation = Quaternion.LookRotation(chargeDir);
 
-        float activeChargeSpeed = chargeSpeed * (_isPhase2 ? 1.2f : 1f);
-        float chargeDistance = activeChargeSpeed * chargeDuration;
-        GameObject laneTelegraph = CreateLineTelegraph(
+        ClearActiveTelegraph();
+        _activeTelegraph = CreateLineTelegraph(
             transform.position,
-            transform.position + dir * chargeDistance,
+            transform.position + chargeDir * (chargeSpeed * chargeDuration),
             chargeHitRadius * 1.6f
         );
 
-        float tele = 0f;
-        while (tele < chargeTelegraphTime && _state != BossState.Dead)
-        {
-            FaceTarget(transform.position + dir, 14f);
-            tele += Time.deltaTime;
-            yield return null;
-        }
-
-        if (laneTelegraph != null) Destroy(laneTelegraph);
+        yield return new WaitForSeconds(chargeTelegraphTime);
+        ClearActiveTelegraph();
         if (_state == BossState.Dead) yield break;
 
-        if (_timeRecoveryRoutine != null) StopCoroutine(_timeRecoveryRoutine);
-        Time.timeScale = chargeTimeScale;
-        Time.fixedDeltaTime = 0.02f * Time.timeScale;
-
+        // Activate purple screen tint, body glow, and Sandevistan time-slow on charge launch
+        SetBossTintActive(true);
         SetBossSandyGlow(true);
-        EnableBossSandyTint();
+        Time.timeScale = chargeTimeScale;
+        Time.fixedDeltaTime = Mathf.Max(0.0001f, 0.02f * Time.timeScale);
 
-        transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
-        ResetTriggers();
-        SetMoveAnim(0f);
         if (animator != null) animator.SetBool("isCharging", true);
 
-        if (_dashGhost != null)
-            _dashGhost.SpawnGhosts(gameObject, chargeDuration);
+        DashGhost ghost = GetComponent<DashGhost>();
+        if (ghost != null) ghost.SpawnGhosts(gameObject, chargeDuration);
 
-        bool hitDealt = false;
+        float effectiveChargeSpeed = chargeSpeed * (_isPhase2 ? 1.2f : 1f);
         float elapsed = 0f;
+
         while (elapsed < chargeDuration && _state != BossState.Dead)
         {
-            float step = activeChargeSpeed * Time.unscaledDeltaTime;
-
-            if (Physics.Raycast(transform.position + Vector3.up * 1f, dir, step + 1.2f, _groundLayer, QueryTriggerInteraction.Ignore))
-                break;
-
-            Vector3 delta = dir * step;
-
-            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            if (Time.timeScale > 0.001f)
             {
-                agent.Move(delta);
-                Vector3 nextPos = agent.nextPosition;
-                nextPos.y += _spawnHeightOffset;
-                transform.position = nextPos;
-            }
-            else
-            {
-                transform.position += delta;
-            }
+                float dt = Time.unscaledDeltaTime;
+                elapsed += dt;
+                float step = effectiveChargeSpeed * dt;
 
-            if (!hitDealt && FlatDistance(transform.position, player.position) <= chargeHitRadius)
-            {
-                hitDealt = true;
-                DealDamage(chargeDamage);
-                ApplyKnockback(dir, chargeKnockback);
-            }
+                if (agent != null && agent.enabled && agent.isOnNavMesh)
+                {
+                    agent.isStopped = false;
+                    agent.Move(chargeDir * step);
+                }
+                else
+                {
+                    transform.position += chargeDir * step;
+                }
 
-            elapsed += Time.unscaledDeltaTime;
+                if (!_chargeHitDealt && FlatDistance(transform.position, player.position) <= chargeHitRadius)
+                {
+                    _chargeHitDealt = true;
+                    DealDamageToPlayer(GetScaledDamage(chargeDamage));
+                    ApplyKnockbackToPlayer(chargeDir, chargeKnockbackDistance);
+                }
+            }
             yield return null;
         }
 
         if (animator != null) animator.SetBool("isCharging", false);
         SetBossSandyGlow(false);
-        DisableBossSandyTint();
+        SetBossTintActive(false);
 
-        if (_timeRecoveryRoutine != null) StopCoroutine(_timeRecoveryRoutine);
-        _timeRecoveryRoutine = StartCoroutine(SmoothRestoreTime(chargeTimeRecoveryDuration));
-
-        HaltAgent();
-
-        yield return new WaitForSecondsRealtime(0.25f);
-        FinishAbility(true);
-    }
-
-    private IEnumerator SmoothRestoreTime(float duration)
-    {
-        float startScale = Time.timeScale;
-        float elapsed = 0f;
-
-        while (elapsed < duration)
-        {
-            if (Time.timeScale > 0.001f)
-            {
-                Time.timeScale = Mathf.Lerp(startScale, 1f, elapsed / duration);
-                Time.fixedDeltaTime = 0.02f * Time.timeScale;
-                elapsed += Time.unscaledDeltaTime;
-            }
-            yield return null;
-        }
-
-        if (_playerController == null || !_playerController.IsPaused)
+        if (_playerController == null || (!_playerController.IsPaused && !_playerController.IsRestoringTime))
         {
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
         }
+
+        HaltAgent();
+        yield return new WaitForSeconds(0.25f);
+        if (_state != BossState.Dead) _state = BossState.Chasing;
     }
 
-    // ---------------------------------------------------------
-    // 3. LONG-RANGE LEAP SLAM (STAYS IN PLACE & TURNS AFTER LANDING)
-    // ---------------------------------------------------------
+    // =========================================================
+    // 2. SEISMIC LEAP SLAM (AoE RING)
+    // =========================================================
     private IEnumerator JumpSlamRoutine()
     {
         _state = BossState.Leaping;
@@ -449,25 +371,22 @@ public class BossAI : MonoBehaviour
 
         Vector3 startPos = transform.position;
         Vector3 targetPos = player.position;
-        float floorY = GetGroundHeight(targetPos);
-
         if (NavMesh.SamplePosition(targetPos, out NavMeshHit hit, 5f, NavMesh.AllAreas))
         {
-            floorY = hit.position.y;
-            targetPos = hit.position + Vector3.up * _spawnHeightOffset;
+            targetPos = hit.position;
         }
-        else
+
+        FaceTarget(targetPos, 30f);
+
+        float prevAnimSpeed = animator != null ? animator.speed : 1f;
+        if (animator != null)
         {
-            targetPos.y = startPos.y;
+            animator.speed = jumpAnimSpeed;
+            animator.SetTrigger("JumpAttack");
         }
 
-        SnapFaceTarget(targetPos);
-
-        if (animator != null && jumpDuration > 0.05f)
-            animator.SetFloat("JumpAnimSpeed", jumpClipLength / jumpDuration);
-
-        TriggerAnim("JumpAttack");
-        GameObject ringObj = CreateCircleTelegraphAtHeight(targetPos, floorY, slamRadius);
+        ClearActiveTelegraph();
+        _activeTelegraph = CreateCircleTelegraph(targetPos, slamAoERadius);
 
         if (agent != null) agent.enabled = false;
 
@@ -479,348 +398,100 @@ public class BossAI : MonoBehaviour
             pos.y += Mathf.Sin(t * Mathf.PI) * jumpArcHeight;
             transform.position = pos;
 
-            FaceTarget(targetPos, 14f);
             elapsed += Time.deltaTime;
             yield return null;
         }
 
-        if (ringObj != null) Destroy(ringObj);
+        if (animator != null) animator.speed = prevAnimSpeed;
+
+        ClearActiveTelegraph();
         if (_state == BossState.Dead) yield break;
 
         transform.position = targetPos;
         ReenableAgent();
-        HaltAgent();
-        ResetTriggers();
-        if (animator != null)
-            animator.SetFloat("JumpAnimSpeed", 1f);
 
-        SpawnExpandingShockwave(targetPos, floorY, slamRadius);
-        if (FlatDistance(transform.position, player.position) <= slamRadius)
+        SpawnExpandingShockwave(targetPos, slamAoERadius);
+        if (FlatDistance(transform.position, player.position) <= slamAoERadius)
         {
-            DealDamage(slamDamage);
-            ApplyKnockback((player.position - transform.position).normalized, 6f);
+            DealDamageToPlayer(GetScaledDamage(slamDamage));
+            ApplyKnockbackToPlayer((player.position - transform.position).normalized, 6f);
         }
 
-        float turnElapsed = 0f;
-        while (turnElapsed < postLandTurnDuration && _state != BossState.Dead)
-        {
-            transform.position = targetPos;
-            FaceTarget(player.position, 10f);
-            turnElapsed += Time.deltaTime;
-            yield return null;
-        }
-
-        FinishAbility(true);
+        yield return new WaitForSeconds(0.35f);
+        if (_state != BossState.Dead) _state = BossState.Chasing;
     }
 
-    // ---------------------------------------------------------
-    // 4. BOSS SANDEVISTAN (PURPLE TINT + BODY GLOW + PULSE)
-    // ---------------------------------------------------------
+    // =========================================================
+    // 3. SIGNATURE: BOSS SANDEVISTAN -> DODGE WINDOW -> AoE
+    // =========================================================
     private IEnumerator SandevistanRoutine()
     {
         _state = BossState.Sandevistan;
         _sandyTimer = sandyCooldown;
         HaltAgent();
-        ResetTriggers();
 
-        float turnTime = 0f;
-        while (turnTime < 0.18f && _state != BossState.Dead)
-        {
-            FaceTarget(player.position, 14f);
-            turnTime += Time.deltaTime;
-            yield return null;
-        }
-
-        TriggerAnim("Flex");
+        if (animator != null) animator.SetTrigger("Flex");
+        SetBossTintActive(true);
         SetBossSandyGlow(true);
-        EnableBossSandyTint();
-        StartCoroutine(AnimateSandyActivationWave());
+        if (_playerController != null) _playerController.SetBossSandevistanDebuff(true, sandyPlayerSlowMultiplier);
 
-        if (_playerController != null) _playerController.SetBossSandevistanDebuff(true, sandySlowMultiplier);
-        if (_dashGhost != null) _dashGhost.SpawnGhosts(gameObject, sandyStalkDuration + 0.45f);
-
-        float flex = 0f;
-        while (flex < 0.45f && _state != BossState.Dead)
-        {
-            FaceTarget(player.position, 10f);
-            flex += Time.deltaTime;
-            yield return null;
-        }
+        yield return new WaitForSeconds(0.4f);
 
         ReenableAgent();
-        ResetTriggers();
-
-        float stalk = 0f;
-        while (stalk < sandyStalkDuration && _state != BossState.Dead)
+        float stalkElapsed = 0f;
+        while (stalkElapsed < sandyStalkDuration && _state != BossState.Dead)
         {
             if (agent != null && agent.enabled && agent.isOnNavMesh)
             {
                 agent.isStopped = false;
-                agent.speed = walkSpeed * 1.45f;
+                agent.speed = walkSpeed * 1.5f;
                 agent.SetDestination(player.position);
-
-                Vector3 nextPos = agent.nextPosition;
-                nextPos.y += _spawnHeightOffset;
-                transform.position = nextPos;
-
-                Vector3 steer = agent.hasPath ? agent.steeringTarget : player.position;
-                FaceTarget(steer, 10f);
                 SetMoveAnim(walkSpeed);
             }
 
-            if (FlatDistance(transform.position, player.position) <= 2.8f)
+            DashGhost ghost = GetComponent<DashGhost>();
+            if (ghost != null && Mathf.FloorToInt(stalkElapsed * 10f) % 2 == 0)
+            {
+                ghost.SpawnGhosts(gameObject, 0.1f);
+            }
+
+            if (FlatDistance(transform.position, player.position) <= 2.6f)
                 break;
 
-            stalk += Time.deltaTime;
+            stalkElapsed += Time.deltaTime;
             yield return null;
         }
 
         HaltAgent();
         SetBossSandyGlow(false);
-        DisableBossSandyTint();
+        SetBossTintActive(false);
         if (_playerController != null) _playerController.SetBossSandevistanDebuff(false);
 
-        FaceTarget(player.position, 14f);
-        TriggerAnim("Swipe");
+        FaceTarget(player.position, 30f);
+        if (animator != null) animator.SetTrigger("Swipe");
 
-        float floorY = GetGroundHeight(transform.position);
-        GameObject dangerRing = CreateCircleTelegraphAtHeight(transform.position, floorY, sandyFinisherRadius);
+        ClearActiveTelegraph();
+        _activeTelegraph = CreateCircleTelegraph(transform.position, sandyFinisherRadius);
 
         yield return new WaitForSeconds(sandyDodgeWindow);
 
-        if (dangerRing != null) Destroy(dangerRing);
+        ClearActiveTelegraph();
         if (_state == BossState.Dead) yield break;
 
-        SpawnExpandingShockwave(transform.position, floorY, sandyFinisherRadius);
+        SpawnExpandingShockwave(transform.position, sandyFinisherRadius);
         if (FlatDistance(transform.position, player.position) <= sandyFinisherRadius)
         {
-            DealDamage(sandyFinisherDamage);
-            ApplyKnockback((player.position - transform.position).normalized, 9f);
+            DealDamageToPlayer(GetScaledDamage(sandyFinisherDamage));
+            ApplyKnockbackToPlayer((player.position - transform.position).normalized, 9f);
         }
 
-        yield return new WaitForSeconds(0.4f);
-        FinishAbility(true);
+        yield return new WaitForSeconds(0.35f);
+        if (_state != BossState.Dead) _state = BossState.Chasing;
     }
 
-    // ---------------------------------------------------------
-    // SANDEVISTAN VISUALS (PURPLE SCREEN TINT + GLOW + PULSE)
-    // ---------------------------------------------------------
-    private void SetBossSandyGlow(bool active)
-    {
-        _isSandyGlowing = active;
-        if (_renderers == null) return;
-
-        if (active)
-        {
-            _propBlock.SetColor("_BaseColor", _sandyBodyGlowColor);
-            _propBlock.SetColor("_Color", _sandyBodyGlowColor);
-            for (int i = 0; i < _renderers.Length; i++)
-                if (_renderers[i] != null) _renderers[i].SetPropertyBlock(_propBlock);
-        }
-        else
-        {
-            _propBlock.Clear();
-            for (int i = 0; i < _renderers.Length; i++)
-                if (_renderers[i] != null) _renderers[i].SetPropertyBlock(_propBlock);
-        }
-    }
-
-    private void EnableBossSandyTint()
-    {
-        if (_bossSandyScreenTint == null) ResolvePlayerAndTint();
-        if (_bossSandyScreenTint == null) return;
-
-        if (_sandyTintFadeRoutine != null) StopCoroutine(_sandyTintFadeRoutine);
-
-        _isSandyTintActive = true;
-        _bossSandyScreenTint.SetActive(Time.timeScale > 0.001f);
-        Image img = _bossSandyScreenTint.GetComponent<Image>();
-        if (img != null)
-        {
-            Color c = img.color;
-            c.a = _sandyTintMaxAlpha;
-            img.color = c;
-        }
-    }
-
-    private void DisableBossSandyTint()
-    {
-        _isSandyTintActive = false;
-        if (_bossSandyScreenTint == null) return;
-
-        if (_sandyTintFadeRoutine != null) StopCoroutine(_sandyTintFadeRoutine);
-
-        if (!_bossSandyScreenTint.activeInHierarchy || Time.timeScale <= 0.001f)
-        {
-            Image img = _bossSandyScreenTint.GetComponent<Image>();
-            if (img != null)
-            {
-                Color c = img.color;
-                c.a = 0f;
-                img.color = c;
-            }
-            _bossSandyScreenTint.SetActive(false);
-            return;
-        }
-
-        _sandyTintFadeRoutine = StartCoroutine(FadeOutBossSandyTint());
-    }
-
-    private IEnumerator FadeOutBossSandyTint()
-    {
-        Image img = _bossSandyScreenTint != null ? _bossSandyScreenTint.GetComponent<Image>() : null;
-        if (img != null)
-        {
-            Color startColor = img.color;
-            float startAlpha = startColor.a;
-            float elapsed = 0f;
-
-            while (elapsed < _sandyTintFadeOut)
-            {
-                if (Time.timeScale > 0.001f)
-                {
-                    elapsed += Time.unscaledDeltaTime;
-                    float a = Mathf.Lerp(startAlpha, 0f, elapsed / _sandyTintFadeOut);
-                    img.color = new Color(startColor.r, startColor.g, startColor.b, a);
-                }
-                yield return null;
-            }
-
-            img.color = new Color(startColor.r, startColor.g, startColor.b, 0f);
-        }
-
-        if (_bossSandyScreenTint != null) _bossSandyScreenTint.SetActive(false);
-        _sandyTintFadeRoutine = null;
-    }
-
-    private IEnumerator AnimateSandyActivationWave()
-    {
-        GameObject waveObj = new GameObject("BossSandyPulseWave");
-        waveObj.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-
-        LineRenderer lr = waveObj.AddComponent<LineRenderer>();
-        lr.useWorldSpace = true;
-        lr.alignment = LineAlignment.TransformZ;
-        lr.loop = true;
-        lr.positionCount = 48;
-        lr.startWidth = 0.25f;
-        lr.endWidth = 0.25f;
-        lr.material = _telegraphRingMaterial != null
-            ? _telegraphRingMaterial
-            : new Material(Shader.Find("Sprites/Default"));
-        lr.startColor = _sandyBodyGlowColor;
-        lr.endColor = _sandyBodyGlowColor;
-
-        Vector3 center = transform.position;
-        center.y = GetGroundHeight(center) + 0.05f;
-
-        float duration = 0.45f;
-        float elapsed = 0f;
-
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            float t = elapsed / duration;
-            float radius = Mathf.Lerp(1.0f, 13.0f, t);
-
-            Color c = _sandyBodyGlowColor;
-            c.a = 1f - t;
-            lr.startColor = c;
-            lr.endColor = c;
-
-            for (int i = 0; i < 48; i++)
-            {
-                float angle = i * Mathf.PI * 2f / 48f;
-                lr.SetPosition(i, center + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius));
-            }
-
-            yield return null;
-        }
-
-        Destroy(waveObj);
-    }
-
-    // ---------------------------------------------------------
-    // FLAT GROUND TELEGRAPHS
-    // ---------------------------------------------------------
-    private GameObject CreateLineTelegraph(Vector3 start, Vector3 end, float width)
-    {
-        GameObject go = new GameObject("BossChargeTelegraph");
-        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-
-        float groundY = GetGroundHeight(start);
-        start.y = groundY + 0.04f;
-        end.y = groundY + 0.04f;
-
-        LineRenderer lr = go.AddComponent<LineRenderer>();
-        lr.useWorldSpace = true;
-        lr.alignment = LineAlignment.TransformZ;
-        lr.positionCount = 2;
-        lr.startWidth = width;
-        lr.endWidth = width;
-        lr.numCapVertices = 4;
-        lr.material = _telegraphRingMaterial != null
-            ? _telegraphRingMaterial
-            : new Material(Shader.Find("Sprites/Default"));
-
-        Color c = _telegraphColor;
-        c.a = 0.45f;
-        lr.startColor = c;
-        lr.endColor = c;
-
-        lr.SetPosition(0, start);
-        lr.SetPosition(1, end);
-        return go;
-    }
-
-    private GameObject CreateCircleTelegraphAtHeight(Vector3 center, float floorY, float radius)
-    {
-        GameObject go = new GameObject("BossCircleTelegraph");
-        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-
-        center.y = floorY + 0.04f;
-
-        LineRenderer lr = go.AddComponent<LineRenderer>();
-        lr.useWorldSpace = true;
-        lr.alignment = LineAlignment.TransformZ;
-        lr.loop = true;
-        lr.positionCount = 48;
-        lr.startWidth = 0.22f;
-        lr.endWidth = 0.22f;
-        lr.material = _telegraphRingMaterial != null
-            ? _telegraphRingMaterial
-            : new Material(Shader.Find("Sprites/Default"));
-        lr.startColor = _telegraphColor;
-        lr.endColor = _telegraphColor;
-
-        for (int i = 0; i < 48; i++)
-        {
-            float angle = i * Mathf.PI * 2f / 48f;
-            lr.SetPosition(i, center + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius));
-        }
-        return go;
-    }
-
-    private void SpawnExpandingShockwave(Vector3 center, float floorY, float maxRadius)
-    {
-        GameObject ring = CreateCircleTelegraphAtHeight(center, floorY, maxRadius);
-        Destroy(ring, 0.35f);
-    }
-
-    private float GetGroundHeight(Vector3 origin)
-    {
-        if (Physics.Raycast(origin + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 15f, _groundLayer, QueryTriggerInteraction.Ignore))
-            return hit.point.y;
-
-        if (NavMesh.SamplePosition(origin, out NavMeshHit navHit, 4f, NavMesh.AllAreas))
-            return navHit.position.y;
-
-        return origin.y;
-    }
-
-    // ---------------------------------------------------------
-    // DAMAGE, PHASE 2 VOID MATERIAL & HELPERS
-    // ---------------------------------------------------------
+    // =========================================================
+    // DAMAGE, PHASE 2 & CLEANUP HELPERS
+    // =========================================================
     public void TakeDamage(int damage)
     {
         if (_state == BossState.Dead) return;
@@ -833,9 +504,10 @@ public class BossAI : MonoBehaviour
         if (!_isPhase2 && currentHealth <= maxHealth * phase2HealthPercent && currentHealth > 0)
         {
             _isPhase2 = true;
-            if (_state == BossState.Chasing || _state == BossState.Idle)
-                TriggerAnim("Roar");
+            _chargeTimer = Mathf.Min(_chargeTimer, 0.8f);
+            _jumpTimer = Mathf.Min(_jumpTimer, 1.5f);
 
+            if (animator != null) animator.SetTrigger("Roar");
             if (_blackwallMaterial != null)
             {
                 _blackwallMaterial.SetVector("_ScrollSpeed", new Vector4(0.35f, 0.9f, 0f, 0f));
@@ -844,99 +516,171 @@ public class BossAI : MonoBehaviour
         }
 
         if (currentHealth <= 0)
+        {
             Die();
+        }
     }
 
     private void Die()
     {
+        if (_state == BossState.Dead) return;
         _state = BossState.Dead;
         StopAllCoroutines();
-        _isSandyTintActive = false;
 
-        Time.timeScale = 1f;
-        Time.fixedDeltaTime = 0.02f;
-
-        SetBossSandyGlow(false);
-        if (_bossSandyScreenTint != null) _bossSandyScreenTint.SetActive(false);
-        if (_playerController != null) _playerController.SetBossSandevistanDebuff(false);
+        ClearActiveTelegraph();
+        CleanupBossEffects();
 
         HaltAgent();
         if (agent != null) agent.enabled = false;
 
         foreach (Collider col in GetComponentsInChildren<Collider>())
+        {
             col.enabled = false;
+        }
 
         if (animator != null)
         {
-            ResetTriggers();
+            animator.speed = 1f;
             animator.SetBool("isCharging", false);
-            animator.SetFloat("JumpAnimSpeed", 1f);
             SetMoveAnim(0f);
             animator.SetTrigger("Die");
         }
 
-        // Counts the kill and notifies the victory screen
-        if (GameMaster.Instance != null) GameMaster.Instance.RegisterDeadEnemy();
-        BossDefeated?.Invoke();
+        if (GameMaster.Instance != null && _registeredWithGM)
+        {
+            GameMaster.Instance.RegisterDeadEnemy();
+            _registeredWithGM = false;
+        }
+        if (GameMaster.Instance != null && _registeredWithGM)
+        {
+            GameMaster.Instance.RegisterDeadEnemy();
+            _registeredWithGM = false;
+        }
 
+        BossDefeated?.Invoke();
         Destroy(gameObject, 4.0f);
     }
 
-    private void DealDamage(int dmg)
+    private void SetBossTintActive(bool active)
+    {
+        _isBossTintActive = active;
+
+        if (_bossSandyScreenTint == null)
+        {
+            ResolvePlayerAndTint();
+        }
+
+        if (_bossSandyScreenTint != null)
+        {
+            bool shouldShow = active && Time.timeScale > 0.001f && !PauseMenu.IsPaused;
+
+            if (shouldShow)
+            {
+                // Make sure parent SandevistanCanvas is also active
+                Canvas parentCanvas = _bossSandyScreenTint.GetComponentInParent<Canvas>(true);
+                if (parentCanvas != null && !parentCanvas.gameObject.activeSelf)
+                {
+                    parentCanvas.gameObject.SetActive(true);
+                }
+
+                Image tintImg = _bossSandyScreenTint.GetComponent<Image>();
+                if (tintImg != null)
+                {
+                    tintImg.enabled = true;
+                    if (tintImg.color.a <= 0.01f)
+                    {
+                        Color c = tintImg.color;
+                        c.a = 0.38f;
+                        tintImg.color = c;
+                    }
+                }
+            }
+
+            _bossSandyScreenTint.SetActive(shouldShow);
+        }
+    }
+
+    private void SetBossSandyGlow(bool active)
+    {
+        if (_renderers == null) return;
+
+        if (active)
+        {
+            _propBlock.SetColor("_BaseColor", _sandyBodyGlowColor);
+            _propBlock.SetColor("_Color", _sandyBodyGlowColor);
+            _propBlock.SetColor("_EmissionColor", _sandyBodyGlowColor);
+        }
+        else
+        {
+            _propBlock.Clear();
+        }
+
+        for (int i = 0; i < _renderers.Length; i++)
+        {
+            if (_renderers[i] != null) _renderers[i].SetPropertyBlock(_propBlock);
+        }
+    }
+
+    private void CleanupBossEffects()
+    {
+        SetBossTintActive(false);
+        SetBossSandyGlow(false);
+
+        if (_playerController != null)
+        {
+            _playerController.SetBossSandevistanDebuff(false);
+        }
+
+        if (_playerController == null || (!_playerController.IsPaused && !_playerController.IsRestoringTime))
+        {
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+        }
+    }
+
+    private void ClearActiveTelegraph()
+    {
+        if (_activeTelegraph != null)
+        {
+            Destroy(_activeTelegraph);
+            _activeTelegraph = null;
+        }
+    }
+
+    private int GetScaledDamage(int baseDamage)
+    {
+        if (!GameModeState.IsEndlessMode) return baseDamage;
+        float mult = StatsManager.Instance != null
+            ? StatsManager.Instance.GetEnemyDamageMultiplier()
+            : 1f + (Mathf.Max(1, GameModeState.LoopCount) - 1) * 0.20f;
+        return Mathf.RoundToInt(baseDamage * mult);
+    }
+
+    private void DealDamageToPlayer(int dmg)
     {
         if (_playerHealth != null && !_playerHealth.IsDead)
+        {
             _playerHealth.TakeDamage(dmg);
+        }
     }
 
-    private void ApplyKnockback(Vector3 direction, float distance)
+    private void ApplyKnockbackToPlayer(Vector3 direction, float distance)
     {
+        if (_playerCC == null || !_playerCC.enabled) return;
         direction.y = 0f;
-        if (direction.sqrMagnitude <= 0.001f) return;
-
-        if (_playerCC != null && _playerCC.enabled)
-            StartCoroutine(KnockbackCharRoutine(direction.normalized, distance, 0.22f));
-        else if (_playerRb != null)
-            StartCoroutine(KnockbackRoutine(direction.normalized, distance, 0.22f));
+        StartCoroutine(SmoothKnockbackRoutine(direction.normalized, distance, 0.22f));
     }
 
-    private IEnumerator KnockbackCharRoutine(Vector3 dir, float totalDist, float duration)
+    private IEnumerator SmoothKnockbackRoutine(Vector3 dir, float totalDist, float duration)
     {
         float elapsed = 0f;
         float speed = totalDist / duration;
         while (elapsed < duration && _playerCC != null && _playerCC.enabled)
         {
-            _playerCC.Move(dir * (speed * Time.deltaTime));
+            _playerCC.Move(dir * speed * Time.deltaTime);
             elapsed += Time.deltaTime;
             yield return null;
         }
-    }
-
-    private IEnumerator KnockbackRoutine(Vector3 dir, float totalDist, float duration)
-    {
-        float elapsed = 0f;
-        float speed = totalDist / duration;
-        while (elapsed < duration && _playerRb != null)
-        {
-            _playerRb.MovePosition(_playerRb.position + dir * speed * Time.deltaTime);
-            elapsed += Time.deltaTime;
-            yield return null;
-        }
-    }
-
-    private void FinishAbility(bool wasSpecialAttack)
-    {
-        if (_state == BossState.Dead) return;
-        ResetTriggers();
-        if (animator != null)
-        {
-            animator.SetBool("isCharging", false);
-            animator.SetFloat("JumpAnimSpeed", 1f);
-        }
-
-        if (wasSpecialAttack)
-            _globalSpecialTimer = specialRecoveryCooldown;
-
-        _state = BossState.Chasing;
     }
 
     private void HaltAgent()
@@ -954,12 +698,9 @@ public class BossAI : MonoBehaviour
         if (agent != null && !agent.enabled)
         {
             agent.enabled = true;
-            if (agent.isOnNavMesh)
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
             {
-                agent.Warp(transform.position);
-                agent.nextPosition = transform.position - Vector3.up * _spawnHeightOffset;
-                agent.velocity = Vector3.zero;
-                agent.ResetPath();
+                agent.Warp(hit.position);
             }
         }
     }
@@ -967,17 +708,8 @@ public class BossAI : MonoBehaviour
     private void StopAllActions()
     {
         StopAllCoroutines();
-        _isSandyTintActive = false;
-        Time.timeScale = 1f;
-        Time.fixedDeltaTime = 0.02f;
-        SetBossSandyGlow(false);
-        if (_bossSandyScreenTint != null) _bossSandyScreenTint.SetActive(false);
-        if (_playerController != null) _playerController.SetBossSandevistanDebuff(false);
-        if (animator != null)
-        {
-            animator.SetBool("isCharging", false);
-            animator.SetFloat("JumpAnimSpeed", 1f);
-        }
+        ClearActiveTelegraph();
+        CleanupBossEffects();
         HaltAgent();
     }
 
@@ -986,37 +718,14 @@ public class BossAI : MonoBehaviour
         if (animator != null) animator.SetFloat("Speed", speed);
     }
 
-    private void TriggerAnim(string trigger)
-    {
-        if (animator == null) return;
-        ResetTriggers();
-        animator.SetTrigger(trigger);
-    }
-
-    private void ResetTriggers()
-    {
-        if (animator == null) return;
-        animator.ResetTrigger("Punch");
-        animator.ResetTrigger("Swipe");
-        animator.ResetTrigger("Roar");
-        animator.ResetTrigger("JumpAttack");
-        animator.ResetTrigger("Flex");
-    }
-
     private void FaceTarget(Vector3 target, float turnSpeed)
     {
         Vector3 dir = target - transform.position;
         dir.y = 0f;
         if (dir.sqrMagnitude > 0.001f)
+        {
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), turnSpeed * Time.deltaTime);
-    }
-
-    private void SnapFaceTarget(Vector3 target)
-    {
-        Vector3 dir = target - transform.position;
-        dir.y = 0f;
-        if (dir.sqrMagnitude > 0.001f)
-            transform.rotation = Quaternion.LookRotation(dir);
+        }
     }
 
     private float FlatDistance(Vector3 a, Vector3 b)
@@ -1035,15 +744,80 @@ public class BossAI : MonoBehaviour
 
         yield return new WaitForSeconds(0.1f);
 
-        if (_isSandyGlowing)
+        _propBlock.Clear();
+        for (int i = 0; i < _renderers.Length; i++)
+            if (_renderers[i] != null) _renderers[i].SetPropertyBlock(_propBlock);
+    }
+
+    private GameObject CreateLineTelegraph(Vector3 start, Vector3 end, float width)
+    {
+        GameObject go = new GameObject("BossChargeTelegraph");
+        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+
+        float groundY = GetGroundHeight(start);
+        start.y = groundY + 0.04f;
+        end.y = groundY + 0.04f;
+
+        LineRenderer lr = go.AddComponent<LineRenderer>();
+        lr.useWorldSpace = true;
+        lr.alignment = LineAlignment.TransformZ;
+        lr.positionCount = 2;
+        lr.startWidth = width;
+        lr.endWidth = width;
+        lr.numCapVertices = 4;
+        lr.material = _telegraphRingMaterial != null ? _telegraphRingMaterial : new Material(Shader.Find("Sprites/Default"));
+
+        Color c = _telegraphColor;
+        c.a = 0.45f;
+        lr.startColor = c;
+        lr.endColor = c;
+
+        lr.SetPosition(0, start);
+        lr.SetPosition(1, end);
+        return go;
+    }
+
+    private GameObject CreateCircleTelegraph(Vector3 center, float radius)
+    {
+        GameObject go = new GameObject("BossCircleTelegraph");
+        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+
+        float groundY = GetGroundHeight(center);
+        center.y = groundY + 0.04f;
+
+        LineRenderer lr = go.AddComponent<LineRenderer>();
+        lr.useWorldSpace = true;
+        lr.alignment = LineAlignment.TransformZ;
+        lr.loop = true;
+        lr.positionCount = 48;
+        lr.startWidth = 0.22f;
+        lr.endWidth = 0.22f;
+        lr.material = _telegraphRingMaterial != null ? _telegraphRingMaterial : new Material(Shader.Find("Sprites/Default"));
+        lr.startColor = _telegraphColor;
+        lr.endColor = _telegraphColor;
+
+        for (int i = 0; i < 48; i++)
         {
-            SetBossSandyGlow(true);
+            float angle = i * Mathf.PI * 2f / 48f;
+            lr.SetPosition(i, center + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius));
         }
-        else
-        {
-            _propBlock.Clear();
-            for (int i = 0; i < _renderers.Length; i++)
-                if (_renderers[i] != null) _renderers[i].SetPropertyBlock(_propBlock);
-        }
+        return go;
+    }
+
+    private float GetGroundHeight(Vector3 origin)
+    {
+        if (Physics.Raycast(origin + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 15f, _groundLayer, QueryTriggerInteraction.Ignore))
+            return hit.point.y;
+
+        if (NavMesh.SamplePosition(origin, out NavMeshHit navHit, 4f, NavMesh.AllAreas))
+            return navHit.position.y;
+
+        return origin.y;
+    }
+
+    private void SpawnExpandingShockwave(Vector3 center, float maxRadius)
+    {
+        GameObject ring = CreateCircleTelegraph(center, maxRadius);
+        Destroy(ring, 0.35f);
     }
 }

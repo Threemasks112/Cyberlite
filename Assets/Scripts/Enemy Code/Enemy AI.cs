@@ -30,8 +30,14 @@ public class EnemyAI : MonoBehaviour
     bool walkPointSet;
     public float walkPointRange = 10f;
     public float idleTime = 2f;
+    [SerializeField] private float maxPatrolLegTime = 5f;
+    [SerializeField] private float stuckSpeedThreshold = 0.25f;
+    [SerializeField] private float stuckGraceTime = 0.75f;
+
     private float idleTimer;
     private bool isIdling = false;
+    private float patrolLegTimer;
+    private float stuckTimer;
 
     // Attacking
     public float timeBetweenAttacks = 2f;
@@ -169,20 +175,51 @@ public class EnemyAI : MonoBehaviour
         agent.isStopped = false;
         agent.speed = walkSpeed;
 
-        if (!walkPointSet) SearchWalkPoint();
-
-        if (walkPointSet)
-            agent.SetDestination(walkPoint);
-
         if (animator != null)
         {
             animator.ResetTrigger("Attack");
-            animator.SetFloat("Speed", agent.velocity.magnitude);
+            animator.SetFloat("Speed", walkSpeed);
         }
 
-        Vector3 distanceToWalkPoint = transform.position - walkPoint;
+        if (!walkPointSet)
+        {
+            SearchWalkPoint();
+            if (!walkPointSet)
+            {
+                // Couldn't find a valid NavMesh point yet; idle briefly instead of walking into a wall
+                isIdling = true;
+                idleTimer = 0.5f;
+                return;
+            }
+        }
 
-        if (distanceToWalkPoint.magnitude < 1f)
+        // Wait until NavMesh path finishes calculating
+        if (agent.pathPending) return;
+
+        // Abort immediately if the path doesn't fully reach walkPoint
+        if (agent.pathStatus != NavMeshPathStatus.PathComplete)
+        {
+            walkPointSet = false;
+            return;
+        }
+
+        // Track stuck / timeout so an agent never pushes against a wall forever
+        patrolLegTimer += Time.deltaTime;
+        if (agent.velocity.sqrMagnitude < stuckSpeedThreshold * stuckSpeedThreshold)
+            stuckTimer += Time.deltaTime;
+        else
+            stuckTimer = 0f;
+
+        if (stuckTimer >= stuckGraceTime || patrolLegTimer >= maxPatrolLegTime)
+        {
+            walkPointSet = false;
+            isIdling = true;
+            idleTimer = idleTime * 0.5f;
+            return;
+        }
+
+        // Arrived at walkPoint
+        if (agent.remainingDistance <= Mathf.Max(agent.stoppingDistance, 0.6f))
         {
             walkPointSet = false;
             isIdling = true;
@@ -192,16 +229,53 @@ public class EnemyAI : MonoBehaviour
 
     private void SearchWalkPoint()
     {
-        float randomZ = Random.Range(-walkPointRange, walkPointRange);
-        float randomX = Random.Range(-walkPointRange, walkPointRange);
+        NavMeshPath testPath = new NavMeshPath();
 
-        Vector3 candidate = new Vector3(transform.position.x + randomX, transform.position.y, transform.position.z + randomZ);
-
-        if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+        // Try up to 12 random candidates on the NavMesh
+        for (int i = 0; i < 12; i++)
         {
-            walkPoint = hit.position;
-            walkPointSet = true;
+            Vector2 circle = Random.insideUnitCircle * walkPointRange;
+            Vector3 candidate = new Vector3(
+                transform.position.x + circle.x,
+                transform.position.y,
+                transform.position.z + circle.y
+            );
+
+            // 1. Snap candidate strictly onto the baked NavMesh
+            if (!NavMesh.SamplePosition(candidate, out NavMeshHit navHit, 2.5f, NavMesh.AllAreas))
+                continue;
+
+            // Skip points practically on top of the enemy
+            if ((navHit.position - transform.position).sqrMagnitude < 2.25f)
+                continue;
+
+            // 2. Pull the point slightly inward if it sits right on a NavMesh wall/edge
+            Vector3 finalTarget = navHit.position;
+            if (NavMesh.FindClosestEdge(finalTarget, out NavMeshHit edgeHit, NavMesh.AllAreas))
+            {
+                float minWallMargin = agent.radius + 0.35f;
+                if (edgeHit.distance < minWallMargin)
+                {
+                    Vector3 awayFromWall = (finalTarget - edgeHit.position).normalized;
+                    Vector3 nudged = finalTarget + awayFromWall * (minWallMargin - edgeHit.distance);
+                    if (NavMesh.SamplePosition(nudged, out NavMeshHit nudgedHit, 1.5f, NavMesh.AllAreas))
+                        finalTarget = nudgedHit.position;
+                }
+            }
+
+            // 3. Verify a complete, unobstructed path exists before committing
+            if (agent.CalculatePath(finalTarget, testPath) && testPath.status == NavMeshPathStatus.PathComplete)
+            {
+                walkPoint = finalTarget;
+                walkPointSet = true;
+                patrolLegTimer = 0f;
+                stuckTimer = 0f;
+                agent.SetDestination(walkPoint);
+                return;
+            }
         }
+
+        walkPointSet = false;
     }
 
     private void ChasePlayer()

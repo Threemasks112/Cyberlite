@@ -30,7 +30,7 @@ public class CyberReloadIndicator : MaskableGraphic
 
     private Canvas parentCanvas;
     private RectTransform canvasRect;
-    private RectTransform tag;
+    private new RectTransform tag;
     private CanvasGroup tagGroup;
     private GunLogic[] guns = new GunLogic[0];
     private Transform player;

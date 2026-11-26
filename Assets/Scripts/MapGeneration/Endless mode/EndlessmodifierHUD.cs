@@ -147,7 +147,7 @@ public class EndlessModifierHUD : MonoBehaviour
 
         if (headerText != null)
         {
-            headerText.text = $"ENDLESS  //  LOOP {GameModeState.LoopCount:00}";
+            headerText.text = $"BLACKWALL LAYER {GameModeState.LoopCount:00}";
             headerText.color = accent;
         }
 

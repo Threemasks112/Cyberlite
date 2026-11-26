@@ -400,7 +400,14 @@ public class UpgradeManager : MonoBehaviour
 
     private void CloseUpgradeMenu()
     {
-        GameMaster.Instance.levelUpScreen.SetActive(false);
+        if (GameMaster.Instance != null && GameMaster.Instance.levelUpScreen != null)
+            GameMaster.Instance.levelUpScreen.SetActive(false);
+
         Time.timeScale = 1f;
+        Time.fixedDeltaTime = 0.02f;
+
+        PlayerController player = FindFirstObjectByType<PlayerController>();
+        if (player != null)
+            player.SetPaused(false);
     }
 }

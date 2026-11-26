@@ -1678,10 +1678,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 247e945187f8d22469dcea5fe76c8400, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatsManager
-  Damage: 200
-  CriticalChance: 0
+  Damage: 25
+  CriticalChance: 5
   CriticalDamageMultiplyer: 1
-  MagazineSize: 5
+  MagazineSize: 6
   FireRate: 0.3
   ReloadTime: 1.5
   BulletForce: 800
@@ -36085,6 +36085,7 @@ MonoBehaviour:
   enemiesKilled: 0
   playerlevel: 1
   experienceForLevelUp: 1
+  maxExperienceForLevelUp: 30
   currentXP: 0
 --- !u!4 &551026296
 Transform:
@@ -110501,8 +110502,17 @@ MonoBehaviour:
   ammoText: {fileID: 1514358025}
   critChanceText: {fileID: 1454402872}
   critDamageText: {fileID: 1829706671}
+  shardText: {fileID: 0}
   statsPanel: {fileID: 1510855207}
   showStatsKey: 9
+  applyCyberRevamp: 1
+  hideStatIcons: 1
+  moveHudGroupTopLeft: 1
+  hudGroupTopLeftOffset: {x: 20, y: -18}
+  matchHealthBarWidth: 1
+  fallbackPanelWidth: 225
+  panelHeight: 292
+  gapBelowHudGroup: 10
 --- !u!114 &1798657223
 MonoBehaviour:
   m_ObjectHideFlags: 0

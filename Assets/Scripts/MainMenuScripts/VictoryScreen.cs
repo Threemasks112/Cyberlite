@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Goes on UICanvas next to DeathScreen. Opens when the final boss dies, and its three buttons call the public methods below.
+// Goes on UICanvas next to DeathScreen. Opens when the final boss dies in Standard Mode.
 public class VictoryScreen : MonoBehaviour
 {
     public string MainMenuScene = "MainMenu";
@@ -67,6 +67,9 @@ public class VictoryScreen : MonoBehaviour
 
     private void HandleBossDefeated()
     {
+        // In Endless Mode, defeating the boss advances to the next loop instead of ending the run
+        if (GameModeState.IsEndlessMode) return;
+
         StartCoroutine(ShowAfterDelay());
     }
 
@@ -75,13 +78,15 @@ public class VictoryScreen : MonoBehaviour
         yield return new WaitForSecondsRealtime(showDelay);
 
         // Dying to a last hit during the delay still counts as a death
-        if (PlayerHealth.PlayerIsDead) yield break;
+        if (PlayerHealth.PlayerIsDead || GameModeState.IsEndlessMode) yield break;
 
         Show();
     }
 
     public void Show()
     {
+        if (GameModeState.IsEndlessMode) return;
+
         if (victoryPanel == null)
         {
             Debug.LogWarning("VictoryScreen has no Victory Panel assigned. Run Tools > Cyberlite > Build Cyber Victory Screen.", this);
@@ -163,6 +168,12 @@ public class VictoryScreen : MonoBehaviour
 
     private void LoadScene(string sceneName)
     {
+        if (gameHudGroup != null)
+        {
+            gameHudGroup.interactable = true;
+            gameHudGroup.blocksRaycasts = true;
+        }
+
         IsShowing = false;
         if (_playerController != null)
         {

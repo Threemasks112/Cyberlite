@@ -23,8 +23,8 @@ public class GameMaster : MonoBehaviour
     public int enemiesKilled = 0;
     public int playerlevel = 1;
     public int experienceForLevelUp = 5;
+    public int maxExperienceForLevelUp = 30;
     public int currentXP = 0;
-
     private void Awake()
     {
         Instance = this;
@@ -64,8 +64,6 @@ public class GameMaster : MonoBehaviour
     {
         currentXP += amount;
 
-        Debug.Log("XP: " + currentXP + "/" + experienceForLevelUp);
-
         if (currentXP >= experienceForLevelUp)
         {
             levelUp();
@@ -74,12 +72,10 @@ public class GameMaster : MonoBehaviour
 
     public void levelUp()
     {
+        int requiredForThisLevel = experienceForLevelUp;
         playerlevel++;
-        currentXP = 0;
-        experienceForLevelUp += 3;
-
-        Debug.Log("Level Up !!");
-        Debug.Log("Current Level: " + playerlevel);
+        currentXP = Mathf.Max(0, currentXP - requiredForThisLevel);
+        experienceForLevelUp = Mathf.Min(maxExperienceForLevelUp, experienceForLevelUp + 3);
 
         if (levelUpScreen != null)
             levelUpScreen.SetActive(true);

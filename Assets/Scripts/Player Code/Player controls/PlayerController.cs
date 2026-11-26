@@ -129,7 +129,8 @@ public class PlayerController : MonoBehaviour
             _Input = Vector3.zero;
             _skewedInput = Vector3.zero;
             _isAiming = false;
-            _isDashing = false;
+
+            ForceResetSandevistanFX();
 
             if (_animator != null)
             {
@@ -147,6 +148,44 @@ public class PlayerController : MonoBehaviour
                     _gunRenderers[i].enabled = false;
                 }
             }
+        }
+    }
+
+    private void ForceResetSandevistanFX()
+    {
+        _isDashing = false;
+        _dashTimer = 0f;
+
+        if (_overlayFadeCoroutine != null)
+        {
+            StopCoroutine(_overlayFadeCoroutine);
+            _overlayFadeCoroutine = null;
+        }
+
+        if (_timeRecoveryCoroutine != null)
+        {
+            StopCoroutine(_timeRecoveryCoroutine);
+            _timeRecoveryCoroutine = null;
+        }
+
+        _isRestoringTime = false;
+
+        if (!_isPaused)
+        {
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+        }
+
+        if (_greenTintOverlay != null)
+        {
+            Image tintImage = _greenTintOverlay.GetComponent<Image>();
+            if (tintImage != null)
+            {
+                Color c = tintImage.color;
+                c.a = 0.4f;
+                tintImage.color = c;
+            }
+            _greenTintOverlay.SetActive(false);
         }
     }
 
@@ -255,7 +294,20 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if (_isPaused) return;
+        bool levelUpOpen = GameMaster.Instance != null
+            && GameMaster.Instance.levelUpScreen != null
+            && GameMaster.Instance.levelUpScreen.activeInHierarchy;
+
+        if (_isPaused || PauseMenu.IsPaused || levelUpOpen || Time.timeScale <= 0f)
+        {
+            if (_isDashing)
+            {
+                _isDashing = false;
+                if (_animator != null) _animator.SetBool("isDashing", false);
+                if (_greenTintOverlay != null) _greenTintOverlay.SetActive(false);
+            }
+            return;
+        }
 
         HandleDashTimers();
         GatherInput();
