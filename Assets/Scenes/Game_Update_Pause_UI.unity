@@ -110378,6 +110378,7 @@ GameObject:
   - component: {fileID: 1798657226}
   - component: {fileID: 1798657227}
   - component: {fileID: 1798657228}
+  - component: {fileID: 1798657229}
   m_Layer: 5
   m_Name: UICanvas
   m_TagString: Untagged
@@ -110618,6 +110619,24 @@ MonoBehaviour:
   fadeDuration: 0.45
   showOnLoopStart: 1
   showWhileHoldingTab: 1
+--- !u!114 &1798657229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1798657217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a6d4e7e81c9d914284b559555c71707, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHPBar
+  boss: {fileID: 0}
+  hpSlider: {fileID: 0}
+  damageSlider: {fileID: 0}
+  barRoot: {fileID: 0}
+  damageDelay: 0.6
+  drainSpeed: 0.5
 --- !u!1 &1799833748
 GameObject:
   m_ObjectHideFlags: 0
@@ -129319,6 +129338,7 @@ MonoBehaviour:
   roomOrigin: {x: 500, y: 0, z: 500}
   roomRotation: {x: 0, y: -90, z: 0}
   player: {fileID: 0}
+  cheatBossRoomKey: 98
 --- !u!4 &2144509683
 Transform:
   m_ObjectHideFlags: 0
