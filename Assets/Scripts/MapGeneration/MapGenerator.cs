@@ -277,6 +277,39 @@ public class MapGenerator : MonoBehaviour
         StartCoroutine(TransitionTo(door.Destination));
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    [Header("Debug Cheats (Editor / Development Build only)")]
+    [SerializeField] private KeyCode cheatBossRoomKey = KeyCode.B;
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(cheatBossRoomKey))
+            CheatJumpToBossRoom();
+    }
+#endif
+
+    /// <summary>Debug cheat: skip straight to the boss room for the current loop.</summary>
+    public void CheatJumpToBossRoom()
+    {
+        if (transitioning) return;
+        if (IsBossDepth(Depth))
+        {
+            Debug.Log("[Cheat] Already in the boss room.");
+            return;
+        }
+
+        Room boss = PickBossForCurrentLoop();
+        if (boss == null)
+        {
+            Debug.LogWarning("[Cheat] No boss room prefab assigned on MapGenerator.");
+            return;
+        }
+
+        Debug.Log("[Cheat] Jumping to boss room.");
+        Depth = roomsBeforeBoss; // TransitionTo does Depth++ -> lands on boss depth
+        StartCoroutine(TransitionTo(boss));
+    }
+
     /// <summary>True while the loading screen between rooms is up (the pause menu stays closed meanwhile).</summary>
     public static bool IsTransitioning { get; private set; }
 
