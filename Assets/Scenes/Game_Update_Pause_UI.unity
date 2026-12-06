@@ -1687,9 +1687,9 @@ MonoBehaviour:
   BulletForce: 800
   CurrentHealth: 100
   MovementSpeed: 5
-  DashSpeed: 20
-  DashDurastion: 0.2
-  DashCooldown: 1
+  DashSpeed: 18
+  DashDurastion: 0.18
+  DashCooldown: 2.5
   Armor: 0
   LifeStealOnHit: 0
   HasGravedigger: 0
