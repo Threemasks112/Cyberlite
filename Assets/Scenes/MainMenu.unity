@@ -2338,7 +2338,7 @@ MonoBehaviour:
   m_FillRect: {fileID: 1179204381}
   m_HandleRect: {fileID: 1141971274}
   m_Direction: 0
-  m_MinValue: 0.001
+  m_MinValue: 0.0001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 0.5
@@ -8776,7 +8776,7 @@ MonoBehaviour:
   m_FillRect: {fileID: 1899577418}
   m_HandleRect: {fileID: 32665898}
   m_Direction: 0
-  m_MinValue: 0.001
+  m_MinValue: 0.0001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 0.5
