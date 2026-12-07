@@ -9192,7 +9192,7 @@ MonoBehaviour:
   m_FillRect: {fileID: 123004047}
   m_HandleRect: {fileID: 39742832}
   m_Direction: 0
-  m_MinValue: 0.005
+  m_MinValue: 0.001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 1
@@ -36085,6 +36085,7 @@ MonoBehaviour:
   enemiesKilled: 0
   playerlevel: 1
   experienceForLevelUp: 1
+  maxExperienceForLevelUp: 30
   currentXP: 0
 --- !u!4 &551026296
 Transform:
@@ -36116,7 +36117,7 @@ MonoBehaviour:
   levelMusic: {fileID: 8300000, guid: acca990d3ceb2bf41bfad4704a49b9b0, type: 3}
   bossMusic: {fileID: 8300000, guid: 918cdde2c00d24645a16afff6c5a9a71, type: 3}
   victoryMusic: {fileID: 0}
-  musicGroup: {fileID: 5807544984483670356, guid: 76e7c957c468dd84ea4d82ab81f4ac58, type: 2}
+  musicGroup: {fileID: 5807544984483670356, guid: 3a0e62c58a374eb42b3a1d045621b8a6, type: 2}
   volume: 0.8
   crossfadeLength: 2.5
 --- !u!1 &551224946
@@ -93655,7 +93656,7 @@ MonoBehaviour:
   m_FillRect: {fileID: 805225657}
   m_HandleRect: {fileID: 1493170578}
   m_Direction: 0
-  m_MinValue: 0.005
+  m_MinValue: 0.0001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 1
@@ -110499,8 +110500,17 @@ MonoBehaviour:
   ammoText: {fileID: 1514358025}
   critChanceText: {fileID: 1454402872}
   critDamageText: {fileID: 1829706671}
+  shardText: {fileID: 0}
   statsPanel: {fileID: 1510855207}
   showStatsKey: 9
+  applyCyberRevamp: 1
+  hideStatIcons: 1
+  moveHudGroupTopLeft: 1
+  hudGroupTopLeftOffset: {x: 20, y: -18}
+  matchHealthBarWidth: 1
+  fallbackPanelWidth: 225
+  panelHeight: 292
+  gapBelowHudGroup: 10
 --- !u!114 &1798657223
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -121474,7 +121484,7 @@ MonoBehaviour:
   m_FillRect: {fileID: 86340563}
   m_HandleRect: {fileID: 1874131311}
   m_Direction: 0
-  m_MinValue: 0.005
+  m_MinValue: 0.0001
   m_MaxValue: 1
   m_WholeNumbers: 0
   m_Value: 1
@@ -122096,6 +122106,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResoultionAspect
   screenModeDropdown: {fileID: 855038506}
+  monitorDropdown: {fileID: 0}
 --- !u!114 &2009694207
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -129268,6 +129279,7 @@ MonoBehaviour:
   roomOrigin: {x: 500, y: 0, z: 500}
   roomRotation: {x: 0, y: -90, z: 0}
   player: {fileID: 0}
+  cheatBossRoomKey: 98
 --- !u!4 &2144509683
 Transform:
   m_ObjectHideFlags: 0
