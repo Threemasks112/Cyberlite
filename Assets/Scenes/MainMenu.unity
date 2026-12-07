@@ -6182,7 +6182,7 @@ MonoBehaviour:
   ControlsPanel: {fileID: 1361885985}
   CreditsPanel: {fileID: 494486457}
   ContinueRunButton: {fileID: 453613477}
-  GameScene: Game_Update_Pause_UI
+  GameScene: Game_Update_Pause_UI 1
 --- !u!4 &682070098
 Transform:
   m_ObjectHideFlags: 0
@@ -10345,7 +10345,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: VERSION 0.1.0
+  m_text: 'VERSION 0.1.02
+
+'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dd529283da4184f45ba800564124a132, type: 2}
   m_sharedMaterial: {fileID: -7612339296152243895, guid: dd529283da4184f45ba800564124a132, type: 2}
@@ -15431,6 +15433,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraOcclusionFader
   target: {fileID: 0}
   targetOffset: {x: 0, y: 1.1, z: 0}
+  playerWallClearance: 0.85
+  fadeForEnemiesInView: 1
+  viewportPadding: 0.04
+  enemyCastRadius: 0.4
+  enemyScanInterval: 0.2
   occluderLayers:
     serializedVersion: 2
     m_Bits: 4294967295

@@ -1678,18 +1678,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 247e945187f8d22469dcea5fe76c8400, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatsManager
-  Damage: 25
+  Damage: 30
   CriticalChance: 5
-  CriticalDamageMultiplyer: 1
+  CriticalDamageMultiplyer: 2
   MagazineSize: 6
   FireRate: 0.3
   ReloadTime: 1.5
   BulletForce: 800
   CurrentHealth: 100
   MovementSpeed: 5
-  DashSpeed: 20
+  DashSpeed: 18
   DashDurastion: 0.2
-  DashCooldown: 1
+  DashCooldown: 2.5
   Armor: 0
   LifeStealOnHit: 0
   HasGravedigger: 0
@@ -28505,7 +28505,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -67.7}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &432405510
@@ -41617,7 +41617,7 @@ RectTransform:
   m_GameObject: {fileID: 632037958}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.7511, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1541292203}
@@ -71142,7 +71142,7 @@ RectTransform:
   m_GameObject: {fileID: 1160213874}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.7511, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1865691288}
@@ -94326,7 +94326,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -159.7, y: -135.9}
+  m_AnchoredPosition: {x: -266.8, y: -135.9}
   m_SizeDelta: {x: 25, y: 25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1542987317
@@ -111220,7 +111220,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a6d4e7e81c9d914284b559555c71707, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHPBar
-  boss: {fileID: 0}
   hpSlider: {fileID: 1160213876}
   damageSlider: {fileID: 632037960}
   barRoot: {fileID: 431383026}
@@ -112010,10 +112009,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraOcclusionFader
   target: {fileID: 0}
   targetOffset: {x: 0, y: 1.1, z: 0}
+  playerWallClearance: 0.85
+  fadeForEnemiesInView: 1
+  viewportPadding: 0.05
+  enemyCastRadius: 0.45
+  enemyScanInterval: 0.15
   occluderLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  castRadius: 0.45
+  castRadius: 0.2
   cameraNearPadding: 0.3
   fadedAlpha: 0.25
   fadeSpeed: 10
@@ -122830,6 +122834,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResoultionAspect
   screenModeDropdown: {fileID: 855038506}
+  monitorDropdown: {fileID: 0}
 --- !u!114 &2009694207
 MonoBehaviour:
   m_ObjectHideFlags: 0

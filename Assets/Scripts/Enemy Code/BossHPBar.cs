@@ -2,33 +2,27 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Boss health bar with a delayed "damage" (yellow) bar.
-/// - hpSlider snaps instantly to the boss's current HP.
-/// - damageSlider waits a moment, then smoothly drains down to match,
-///   so the player can see the chunk of damage they just dealt.
+/// Boss health bar supporting single or multiple bosses (e.g., Swarm Protocol modifier).
+/// Sums current/max HP across all living BossAI instances in the scene.
 /// </summary>
 public class BossHPBar : MonoBehaviour
 {
-    [Header("Boss")]
-    [Tooltip("Leave empty to auto-find the boss in the scene (useful if the boss is spawned at runtime).")]
-    [SerializeField] private BossAI boss;
-
     [Header("Sliders")]
-    [SerializeField] private Slider hpSlider;      // Current HP (front)
-    [SerializeField] private Slider damageSlider;  // Yellow delayed bar (behind HP)
+    [SerializeField] private Slider hpSlider;
+    [SerializeField] private Slider damageSlider;
 
     [Header("Root to show/hide")]
-    [Tooltip("The object holding the whole bar. Hidden while there is no living boss.")]
     [SerializeField] private GameObject barRoot;
 
     [Header("Delay settings")]
-    [Tooltip("How long the yellow bar waits after a hit before it starts draining.")]
     [SerializeField] private float damageDelay = 0.6f;
-    [Tooltip("How fast the yellow bar drains (fraction of the full bar per second).")]
     [SerializeField] private float drainSpeed = 0.5f;
 
     private float _lastHealthPercent = 1f;
     private float _delayTimer;
+    private bool _hadBossLastFrame;
+    private BossAI[] _cachedBosses = System.Array.Empty<BossAI>();
+    private float _nextScanTime;
 
     private void Start()
     {
@@ -39,47 +33,76 @@ public class BossHPBar : MonoBehaviour
 
     private void Update()
     {
-        // Find the boss if it hasn't been assigned / spawned yet
-        if (boss == null)
+        if (Time.unscaledTime >= _nextScanTime)
         {
-            boss = FindFirstObjectByType<BossAI>();
-            if (boss == null) { SetBarVisible(false); return; }
-            ResetBars();
+            _nextScanTime = Time.unscaledTime + 0.25f;
+            _cachedBosses = FindObjectsByType<BossAI>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         }
 
-        if (boss.currentHealth <= 0)
+        int totalCurrent = 0;
+        int totalMax = 0;
+        int livingCount = 0;
+
+        for (int i = 0; i < _cachedBosses.Length; i++)
         {
-            // Let the yellow bar finish draining, then hide
-            hpSlider.value = 0f;
-            DrainDamageBar(0f);
-            if (damageSlider.value <= 0f) SetBarVisible(false);
+            BossAI b = _cachedBosses[i];
+            if (b == null) continue;
+
+            totalMax += Mathf.Max(1, b.maxHealth);
+            if (b.currentHealth > 0)
+            {
+                totalCurrent += b.currentHealth;
+                livingCount++;
+            }
+        }
+
+        if (totalMax <= 0 || livingCount == 0)
+        {
+            if (_hadBossLastFrame)
+            {
+                hpSlider.value = 0f;
+                DrainDamageBar(0f);
+                if (damageSlider == null || damageSlider.value <= 0.001f)
+                {
+                    SetBarVisible(false);
+                    _hadBossLastFrame = false;
+                }
+            }
+            else
+            {
+                SetBarVisible(false);
+            }
             return;
         }
 
+        float healthPercent = Mathf.Clamp01((float)totalCurrent / totalMax);
+
+        if (!_hadBossLastFrame)
+        {
+            _hadBossLastFrame = true;
+            hpSlider.value = healthPercent;
+            if (damageSlider != null) damageSlider.value = healthPercent;
+            _lastHealthPercent = healthPercent;
+            _delayTimer = 0f;
+        }
+
         SetBarVisible(true);
-
-        float healthPercent = boss.maxHealth > 0
-            ? Mathf.Clamp01((float)boss.currentHealth / boss.maxHealth)
-            : 0f;
-
-        // Front bar: instant
         hpSlider.value = healthPercent;
 
-        // Boss took damage this frame -> restart the delay
         if (healthPercent < _lastHealthPercent)
             _delayTimer = damageDelay;
 
-        // Boss healed -> yellow bar should never be below the HP bar
-        if (damageSlider.value < healthPercent)
+        if (damageSlider != null && damageSlider.value < healthPercent)
             damageSlider.value = healthPercent;
 
         _lastHealthPercent = healthPercent;
-
         DrainDamageBar(healthPercent);
     }
 
     private void DrainDamageBar(float target)
     {
+        if (damageSlider == null) return;
+
         if (_delayTimer > 0f)
         {
             _delayTimer -= Time.unscaledDeltaTime;
@@ -89,21 +112,12 @@ public class BossHPBar : MonoBehaviour
         damageSlider.value = Mathf.MoveTowards(damageSlider.value, target, drainSpeed * Time.unscaledDeltaTime);
     }
 
-    private void ResetBars()
-    {
-        float pct = boss.maxHealth > 0 ? (float)boss.currentHealth / boss.maxHealth : 1f;
-        hpSlider.value = pct;
-        damageSlider.value = pct;
-        _lastHealthPercent = pct;
-        _delayTimer = 0f;
-    }
-
     private static void SetupSlider(Slider s)
     {
         if (s == null) return;
         s.minValue = 0f;
         s.maxValue = 1f;
-        s.interactable = false; // player can't drag it
+        s.interactable = false;
     }
 
     private void SetBarVisible(bool visible)

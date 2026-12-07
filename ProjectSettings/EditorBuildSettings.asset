@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: b02e0e5d0d3caaf4595be88cd22fe1e4
   - enabled: 1
+    path: Assets/Scenes/Game_Update_Pause_UI 1.unity
+    guid: c60b6dcdece99f34daebf2d1396f461e
+  - enabled: 0
     path: Assets/Scenes/Game_Update_Pause_UI.unity
     guid: 8311546a4e81a994d9fc0eadb6c59dea
   m_configObjects:

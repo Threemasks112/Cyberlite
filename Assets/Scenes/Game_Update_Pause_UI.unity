@@ -1678,7 +1678,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 247e945187f8d22469dcea5fe76c8400, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatsManager
-  Damage: 25
+  Damage: 200
   CriticalChance: 5
   CriticalDamageMultiplyer: 1
   MagazineSize: 6
@@ -110631,7 +110631,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a6d4e7e81c9d914284b559555c71707, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHPBar
-  boss: {fileID: 0}
   hpSlider: {fileID: 0}
   damageSlider: {fileID: 0}
   barRoot: {fileID: 0}
@@ -111421,6 +111420,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraOcclusionFader
   target: {fileID: 0}
   targetOffset: {x: 0, y: 1.1, z: 0}
+  playerWallClearance: 0.85
+  fadeForEnemiesInView: 1
+  viewportPadding: 0.05
+  enemyCastRadius: 0.45
+  enemyScanInterval: 0.15
   occluderLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -122166,6 +122170,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResoultionAspect
   screenModeDropdown: {fileID: 855038506}
+  monitorDropdown: {fileID: 0}
 --- !u!114 &2009694207
 MonoBehaviour:
   m_ObjectHideFlags: 0

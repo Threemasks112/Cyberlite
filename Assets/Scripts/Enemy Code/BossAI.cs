@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UI;
@@ -7,6 +8,9 @@ using UnityEngine.UI;
 public class BossAI : MonoBehaviour
 {
     public static event System.Action BossDefeated;
+    private static readonly HashSet<BossAI> _activeBosses = new HashSet<BossAI>();
+    private static readonly HashSet<BossAI> _activeSandyBosses = new HashSet<BossAI>();
+    public static int ActiveBossCount => _activeBosses.Count;
 
     public enum BossState { Idle, Chasing, Charging, Leaping, Sandevistan, Dead }
 
@@ -100,6 +104,17 @@ public class BossAI : MonoBehaviour
         _chargeTimer = 1.2f;
         _jumpTimer = 2.5f;
         _sandyTimer = 4.5f;
+
+        // EnemySpawner already calls GameMaster.RegisterEnemy() when spawning the boss
+        _registeredWithGM = true;
+    }
+
+    private void OnEnable()
+    {
+        if (_state != BossState.Dead)
+        {
+            _activeBosses.Add(this);
+        }
     }
 
     private void Start()
@@ -115,21 +130,17 @@ public class BossAI : MonoBehaviour
             maxHealth = Mathf.RoundToInt(maxHealth * hpMult);
             currentHealth = maxHealth;
         }
-
-        if (GameMaster.Instance != null && !_registeredWithGM)
-        {
-            GameMaster.Instance.RegisterEnemy();
-            _registeredWithGM = true;
-        }
     }
 
     private void OnDisable()
     {
+        _activeBosses.Remove(this);
         CleanupBossEffects();
     }
 
     private void OnDestroy()
     {
+        _activeBosses.Remove(this);
         ClearActiveTelegraph();
         CleanupBossEffects();
     }
@@ -146,7 +157,8 @@ public class BossAI : MonoBehaviour
             return;
         }
 
-        if (_isBossTintActive && _bossSandyScreenTint != null && !_bossSandyScreenTint.activeSelf)
+        bool anyBossTintActive = _isBossTintActive || _activeSandyBosses.Count > 0;
+        if (anyBossTintActive && _bossSandyScreenTint != null && !_bossSandyScreenTint.activeSelf)
         {
             _bossSandyScreenTint.SetActive(true);
         }
@@ -213,7 +225,6 @@ public class BossAI : MonoBehaviour
 
         if (_bossSandyScreenTint == null)
         {
-            // 1. Exact name match (including inactive objects)
             foreach (Image img in FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (!string.IsNullOrEmpty(_tintOverlayObjectName) &&
@@ -224,7 +235,6 @@ public class BossAI : MonoBehaviour
                 }
             }
 
-            // 2. Fallback: any UI Image with both "Boss" and "Tint" in its name
             if (_bossSandyScreenTint == null)
             {
                 foreach (Image img in FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -303,7 +313,7 @@ public class BossAI : MonoBehaviour
         ClearActiveTelegraph();
         if (_state == BossState.Dead) yield break;
 
-        // Activate purple screen tint, body glow, and Sandevistan time-slow on charge launch
+        _activeSandyBosses.Add(this);
         SetBossTintActive(true);
         SetBossSandyGlow(true);
         Time.timeScale = chargeTimeScale;
@@ -346,10 +356,12 @@ public class BossAI : MonoBehaviour
         }
 
         if (animator != null) animator.SetBool("isCharging", false);
+        _activeSandyBosses.Remove(this);
         SetBossSandyGlow(false);
         SetBossTintActive(false);
 
-        if (_playerController == null || (!_playerController.IsPaused && !_playerController.IsRestoringTime))
+        if (_activeSandyBosses.Count == 0 &&
+            (_playerController == null || (!_playerController.IsPaused && !_playerController.IsRestoringTime)))
         {
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
@@ -431,6 +443,7 @@ public class BossAI : MonoBehaviour
         HaltAgent();
 
         if (animator != null) animator.SetTrigger("Flex");
+        _activeSandyBosses.Add(this);
         SetBossTintActive(true);
         SetBossSandyGlow(true);
         if (_playerController != null) _playerController.SetBossSandevistanDebuff(true, sandyPlayerSlowMultiplier);
@@ -463,9 +476,13 @@ public class BossAI : MonoBehaviour
         }
 
         HaltAgent();
+        _activeSandyBosses.Remove(this);
         SetBossSandyGlow(false);
         SetBossTintActive(false);
-        if (_playerController != null) _playerController.SetBossSandevistanDebuff(false);
+        if (_activeSandyBosses.Count == 0 && _playerController != null)
+        {
+            _playerController.SetBossSandevistanDebuff(false);
+        }
 
         FaceTarget(player.position, 30f);
         if (animator != null) animator.SetTrigger("Swipe");
@@ -525,6 +542,7 @@ public class BossAI : MonoBehaviour
     {
         if (_state == BossState.Dead) return;
         _state = BossState.Dead;
+        _activeBosses.Remove(this);
         StopAllCoroutines();
 
         ClearActiveTelegraph();
@@ -551,13 +569,13 @@ public class BossAI : MonoBehaviour
             GameMaster.Instance.RegisterDeadEnemy();
             _registeredWithGM = false;
         }
-        if (GameMaster.Instance != null && _registeredWithGM)
+
+        // Only fire BossDefeated once EVERY boss in the room is dead
+        if (_activeBosses.Count == 0)
         {
-            GameMaster.Instance.RegisterDeadEnemy();
-            _registeredWithGM = false;
+            BossDefeated?.Invoke();
         }
 
-        BossDefeated?.Invoke();
         Destroy(gameObject, 4.0f);
     }
 
@@ -572,11 +590,11 @@ public class BossAI : MonoBehaviour
 
         if (_bossSandyScreenTint != null)
         {
-            bool shouldShow = active && Time.timeScale > 0.001f && !PauseMenu.IsPaused;
+            bool anyActive = active || _activeSandyBosses.Count > 0;
+            bool shouldShow = anyActive && Time.timeScale > 0.001f && !PauseMenu.IsPaused;
 
             if (shouldShow)
             {
-                // Make sure parent SandevistanCanvas is also active
                 Canvas parentCanvas = _bossSandyScreenTint.GetComponentInParent<Canvas>(true);
                 if (parentCanvas != null && !parentCanvas.gameObject.activeSelf)
                 {
@@ -602,7 +620,8 @@ public class BossAI : MonoBehaviour
 
     private void SetBossSandyGlow(bool active)
     {
-        if (_renderers == null) return;
+        if (_renderers == null || _renderers.Length == 0) return;
+        if (_propBlock == null) _propBlock = new MaterialPropertyBlock();
 
         if (active)
         {
@@ -623,18 +642,22 @@ public class BossAI : MonoBehaviour
 
     private void CleanupBossEffects()
     {
+        _activeSandyBosses.Remove(this);
         SetBossTintActive(false);
         SetBossSandyGlow(false);
 
-        if (_playerController != null)
+        if (_activeSandyBosses.Count == 0)
         {
-            _playerController.SetBossSandevistanDebuff(false);
-        }
+            if (_playerController != null)
+            {
+                _playerController.SetBossSandevistanDebuff(false);
+            }
 
-        if (_playerController == null || (!_playerController.IsPaused && !_playerController.IsRestoringTime))
-        {
-            Time.timeScale = 1f;
-            Time.fixedDeltaTime = 0.02f;
+            if (_playerController == null || (!_playerController.IsPaused && !_playerController.IsRestoringTime))
+            {
+                Time.timeScale = 1f;
+                Time.fixedDeltaTime = 0.02f;
+            }
         }
     }
 
@@ -737,16 +760,23 @@ public class BossAI : MonoBehaviour
 
     private IEnumerator HitFlashRoutine()
     {
-        _propBlock.SetColor("_BaseColor", _hitFlashColor);
-        _propBlock.SetColor("_Color", _hitFlashColor);
-        for (int i = 0; i < _renderers.Length; i++)
-            if (_renderers[i] != null) _renderers[i].SetPropertyBlock(_propBlock);
+        if (_renderers != null)
+        {
+            if (_propBlock == null) _propBlock = new MaterialPropertyBlock();
+            _propBlock.SetColor("_BaseColor", _hitFlashColor);
+            _propBlock.SetColor("_Color", _hitFlashColor);
+            for (int i = 0; i < _renderers.Length; i++)
+                if (_renderers[i] != null) _renderers[i].SetPropertyBlock(_propBlock);
+        }
 
         yield return new WaitForSeconds(0.1f);
 
-        _propBlock.Clear();
-        for (int i = 0; i < _renderers.Length; i++)
-            if (_renderers[i] != null) _renderers[i].SetPropertyBlock(_propBlock);
+        if (_renderers != null && _propBlock != null)
+        {
+            _propBlock.Clear();
+            for (int i = 0; i < _renderers.Length; i++)
+                if (_renderers[i] != null) _renderers[i].SetPropertyBlock(_propBlock);
+        }
     }
 
     private GameObject CreateLineTelegraph(Vector3 start, Vector3 end, float width)

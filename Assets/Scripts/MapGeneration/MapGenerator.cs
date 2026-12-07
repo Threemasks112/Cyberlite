@@ -181,6 +181,10 @@ public class MapGenerator : MonoBehaviour
 
             int endlessExitCount = Mathf.Max(1, room.exits.Count);
             List<Room> nextLoopOptions = PickCombatRooms(endlessExitCount, 1, null);
+            if (nextLoopOptions.Count == 0 && combatPool != null)
+            {
+                nextLoopOptions = combatPool.PickDistinct(rng, endlessExitCount, 1, null);
+            }
 
             for (int i = 0; i < room.exits.Count; i++)
             {
